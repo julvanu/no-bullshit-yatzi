@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://ui/screens/game_host/game_host.tscn" id="1_host"]
+[ext_resource type="PackedScene" path="res://tests/fixtures/fake_game.tscn" id="2_fake"]
+
+[node name="GameHost" instance=ExtResource("1_host")]
+game_scene = ExtResource("2_fake")

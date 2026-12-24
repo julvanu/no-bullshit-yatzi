@@ -1,0 +1,87 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/components/pause_overlay/pause_overlay.gd" id="1_overlay"]
+[ext_resource type="Script" path="res://ui/components/safe_area_container.gd" id="2_safe"]
+[ext_resource type="Script" path="res://ui/components/app_button.gd" id="3_button"]
+[ext_resource type="PackedScene" path="res://ui/components/settings/settings_panel.tscn" id="4_panel"]
+
+[node name="PauseOverlay" type="CanvasLayer"]
+process_mode = 3
+layer = 64
+script = ExtResource("1_overlay")
+
+[node name="Dim" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.6)
+
+[node name="SafeArea" type="MarginContainer" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("2_safe")
+
+[node name="Center" type="CenterContainer" parent="SafeArea"]
+layout_mode = 2
+
+[node name="Card" type="PanelContainer" parent="SafeArea/Center"]
+custom_minimum_size = Vector2(860, 0)
+layout_mode = 2
+theme_type_variation = &"CardPanel"
+
+[node name="Menu" type="VBoxContainer" parent="SafeArea/Center/Card"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Title" type="Label" parent="SafeArea/Center/Card/Menu"]
+layout_mode = 2
+theme_type_variation = &"HeadingLabel"
+text = "PAUSE_TITLE"
+horizontal_alignment = 1
+
+[node name="ResumeButton" type="Button" parent="SafeArea/Center/Card/Menu"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"PrimaryButton"
+text = "PAUSE_RESUME"
+script = ExtResource("3_button")
+
+[node name="SettingsButton" type="Button" parent="SafeArea/Center/Card/Menu"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "MENU_SETTINGS"
+script = ExtResource("3_button")
+
+[node name="MainMenuButton" type="Button" parent="SafeArea/Center/Card/Menu"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SecondaryButton"
+text = "PAUSE_MAIN_MENU"
+script = ExtResource("3_button")
+
+[node name="SettingsPage" type="VBoxContainer" parent="SafeArea/Center/Card"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="Scroll" type="ScrollContainer" parent="SafeArea/Center/Card/SettingsPage"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 1100)
+layout_mode = 2
+horizontal_scroll_mode = 0
+
+[node name="SettingsPanel" parent="SafeArea/Center/Card/SettingsPage/Scroll" instance=ExtResource("4_panel")]
+layout_mode = 2
+show_updates = false
+
+[node name="SettingsBackButton" type="Button" parent="SafeArea/Center/Card/SettingsPage"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SecondaryButton"
+text = "COMMON_BACK"
+script = ExtResource("3_button")

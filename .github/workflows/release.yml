@@ -1,0 +1,73 @@
+# Signed release build (AAB for Google Play). Dormant on purpose: it only runs when started by
+# hand (Actions → Release → Run workflow) and skips the build until the signing secrets exist.
+# Setup: docs/RELEASE.md. There is no automatic upload to Google Play.
+name: Release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    name: Signed AAB
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      HAS_KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+    steps:
+      - name: Signing secrets missing
+        if: env.HAS_KEYSTORE != 'true'
+        run: |
+          echo "::notice::No signing secrets configured, skipping the release build (see docs/RELEASE.md)."
+
+      - uses: actions/checkout@v7
+        if: env.HAS_KEYSTORE == 'true'
+
+      - uses: actions/setup-java@v6
+        if: env.HAS_KEYSTORE == 'true'
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: actions/setup-python@v7
+        if: env.HAS_KEYSTORE == 'true'
+        with:
+          python-version: "3.13"
+
+      - name: Install Godot, export templates and Android SDK packages
+        if: env.HAS_KEYSTORE == 'true'
+        run: |
+          echo "GODOT=$(tools/install_godot.sh)" >> "$GITHUB_ENV"
+          tools/install_export_templates.sh
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install \
+            "platform-tools" "build-tools;36.1.0" "platforms;android-36"
+
+      - name: Restore keystore
+        if: env.HAS_KEYSTORE == 'true'
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/release.keystore"
+          echo "GODOT_ANDROID_KEYSTORE_RELEASE_PATH=$RUNNER_TEMP/release.keystore" >> "$GITHUB_ENV"
+
+      - name: Export signed AAB
+        if: env.HAS_KEYSTORE == 'true'
+        env:
+          GODOT_ANDROID_KEYSTORE_RELEASE_USER: ${{ secrets.ANDROID_KEYSTORE_ALIAS }}
+          GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: tools/export_android.sh --release
+
+      - name: Upload AAB
+        if: env.HAS_KEYSTORE == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: game-release-aab
+          path: build/android/game-release.aab
+          retention-days: 30
+
+      - name: Remove keystore
+        if: always() && env.HAS_KEYSTORE == 'true'
+        run: rm -f "$RUNNER_TEMP/release.keystore"

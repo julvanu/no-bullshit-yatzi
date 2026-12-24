@@ -1,0 +1,126 @@
+keys,en,de
+MENU_PLAY,Play,Spielen
+MENU_SETTINGS,Settings,Einstellungen
+MENU_CREDITS,Credits,Credits
+MENU_QUIT,Quit,Beenden
+COMMON_BACK,Back,Zurück
+SETTINGS_TITLE,Settings,Einstellungen
+SETTINGS_AUDIO,Audio,Audio
+SETTINGS_MASTER_VOLUME,Volume,Lautstärke
+SETTINGS_SFX_VOLUME,Sound effects,Soundeffekte
+SETTINGS_GENERAL,General,Allgemein
+SETTINGS_LANGUAGE,Language,Sprache
+SETTINGS_FPS_LIMIT,Frame rate,Bildrate
+SETTINGS_FPS_UNLIMITED,Unlimited,Unbegrenzt
+SETTINGS_DARK_MODE,Dark mode,Dunkler Modus
+SETTINGS_VIBRATION,Vibration,Vibration
+SETTINGS_DEBUG,Debug,Debug
+SETTINGS_SHOW_FPS,Show performance overlay,Leistungsanzeige einblenden
+SETTINGS_SHOW_GUIDES,Show guides again,Anleitungen erneut zeigen
+SETTINGS_GUIDES_RESET,Guides will show again,Anleitungen werden wieder gezeigt
+SETTINGS_ADMIN,Admin,Admin
+SETTINGS_ADMIN_MODE,Admin mode,Admin-Modus
+SETTINGS_ADMIN_PASSWORD,Password,Passwort
+SETTINGS_ADMIN_UNLOCK,Unlock,Freischalten
+SETTINGS_ADMIN_WRONG_PASSWORD,Wrong password.,Falsches Passwort.
+SETTINGS_ADMIN_ENABLED,Admin mode is on: everything is unlocked.,Admin-Modus ist an: Alles ist freigeschaltet.
+SETTINGS_RESET,Reset to defaults,Auf Standard zurücksetzen
+LANGUAGE_SYSTEM,System,System
+CREDITS_TITLE,Credits,Credits
+CREDITS_MADE_WITH,Made with Godot Engine,Erstellt mit der Godot Engine
+CREDITS_FONT,Font,Schrift
+CREDITS_THIRD_PARTY,Third-party components,Komponenten von Drittanbietern
+CREDITS_SHOW_LICENSES,Show full license texts,Vollständige Lizenztexte anzeigen
+PAUSE_TITLE,Paused,Pause
+PAUSE_RESUME,Resume,Weiter
+PAUSE_MAIN_MENU,Main menu,Hauptmenü
+SETTINGS_UPDATES,Updates,Updates
+UPDATE_CURRENT_VERSION,Version %s (build %d),Version %s (Build %d)
+UPDATE_CHECK,Check for updates,Nach Updates suchen
+UPDATE_CHECKING,Checking for updates…,Suche nach Updates…
+UPDATE_UP_TO_DATE,You have the newest version.,Du hast die neueste Version.
+UPDATE_AVAILABLE,New version: %s (build %d),Neue Version: %s (Build %d)
+UPDATE_DOWNLOAD,Download update (%.1f MB),Update laden (%.1f MB)
+UPDATE_DOWNLOADING,Downloading…,Wird geladen…
+UPDATE_VERIFYING,Checking the download…,Download wird geprüft…
+UPDATE_INSTALL,Install update,Update installieren
+UPDATE_INSTALL_HINT,"Android will ask whether this game may install updates. Allow it once, go back and tap Install. Your progress is kept.","Android fragt, ob dieses Spiel Updates installieren darf. Erlaube es einmal, geh zurück und tippe auf Installieren. Dein Fortschritt bleibt erhalten."
+UPDATE_ERROR_NETWORK,No connection to the update server. Try again later.,Keine Verbindung zum Update-Server. Versuch es später noch einmal.
+UPDATE_ERROR_INVALID,The update information is invalid.,Die Update-Information ist ungültig.
+UPDATE_ERROR_CORRUPT,The download was damaged and has been deleted. Try again.,Der Download war beschädigt und wurde gelöscht. Versuch es noch einmal.
+UPDATE_ERROR_INSTALL,The installer could not be opened.,Der Installer konnte nicht geöffnet werden.
+GUIDE_SKIP,Skip,Überspringen
+GUIDE_NEXT,Next,Weiter
+GUIDE_DONE,Got it,Verstanden
+CREDITS_GAME,"Yatzi and nothing else. No ads, no purchases, no tracking.","Yatzi und sonst nichts. Keine Werbung, keine Käufe, kein Tracking."
+MENU_CONTINUE,Continue,Weiterspielen
+MENU_NEW_GAME,New game,Neue Partie
+MENU_NEW_GAME_SURE,Really start over?,Wirklich neu?
+MENU_COLLECTION,Collection,Sammlung
+MENU_BEST,Record %d,Rekord %d
+GAME_ROLL,Roll,Würfeln
+GAME_ENTER,Enter %d,%d eintragen
+GAME_STRIKE,Cross out,Streichen
+GAME_ROUND,Round %d of %d,Runde %d von %d
+GAME_BEST,Record %d,Rekord %d
+GAME_YATZI,Yatzi!,Yatzi!
+FIELD_ONES,Ones,Einser
+FIELD_TWOS,Twos,Zweier
+FIELD_THREES,Threes,Dreier
+FIELD_FOURS,Fours,Vierer
+FIELD_FIVES,Fives,Fünfer
+FIELD_SIXES,Sixes,Sechser
+FIELD_BONUS,Bonus +%d,Bonus +%d
+FIELD_THREE_OF_A_KIND,Three of a kind,Dreierpasch
+FIELD_FOUR_OF_A_KIND,Four of a kind,Viererpasch
+FIELD_FULL_HOUSE,Full house,Full House
+FIELD_SMALL_STRAIGHT,Small straight,Kleine Straße
+FIELD_LARGE_STRAIGHT,Large straight,Große Straße
+FIELD_YATZI,Yatzi,Yatzi
+FIELD_CHANCE,Chance,Chance
+RESULT_DONE,Game over,Partie zu Ende
+RESULT_RECORD,New record!,Neuer Rekord!
+RESULT_BEST,Your record: %d,Dein Rekord: %d
+RESULT_UNLOCKED,New in your collection. Tap to use it:,Neu in deiner Sammlung. Antippen zum Benutzen:
+RESULT_AGAIN,Play again,Noch eine Partie
+COLLECTION_DICE,Dice,Würfel
+COLLECTION_BOARDS,Boards,Bretter
+COLLECTION_TABLES,Backgrounds,Hintergründe
+COLLECTION_IN_USE,In use,In Benutzung
+COLLECTION_UNLOCKED,Unlocked,Freigeschaltet
+UNLOCK_GAMES,Finish %d games,Spiel %d Partien zu Ende
+UNLOCK_GAMES_ONE,Finish a game,Spiel eine Partie zu Ende
+UNLOCK_POINTS,Collect %d points over all games,Sammle %d Punkte über alle Partien
+UNLOCK_BEST,Score %d points in one game,Schaff %d Punkte in einer Partie
+UNLOCK_BONUSES,Get the bonus %d times,Hol %d-mal den Bonus
+UNLOCK_BONUSES_ONE,Get the bonus once,Hol einmal den Bonus
+UNLOCK_YATZIS,Enter %d Yatzis,Trag %d Yatzis ein
+UNLOCK_YATZIS_ONE,Enter a Yatzi,Trag einen Yatzi ein
+UNLOCK_FULL_HOUSES,Enter %d full houses,Trag %d Full Houses ein
+UNLOCK_SMALL_STRAIGHTS,Enter %d small straights,Trag %d Kleine Straßen ein
+UNLOCK_LARGE_STRAIGHTS,Enter %d large straights,Trag %d Große Straßen ein
+UNLOCK_FOURS,Enter %d four of a kinds,Trag %d Viererpasche ein
+ITEM_PORCELAIN,Porcelain,Porzellan
+ITEM_TERRAZZO,Terrazzo,Terrazzo
+ITEM_MEMPHIS,Memphis,Memphis
+ITEM_KINTSUGI,Kintsugi,Kintsugi
+ITEM_HALFTONE,Screen print,Siebdruck
+ITEM_DELFT,Delft blue,Delfter Blau
+ITEM_AMBER,Amber,Bernstein
+ITEM_METEORITE,Meteorite,Meteorit
+ITEM_WALNUT,Walnut,Nussbaum
+ITEM_BIRCH,Birch,Birke
+ITEM_HERRINGBONE,Oak herringbone,Eiche Fischgrät
+ITEM_YAKISUGI,"Yakisugi, charred cedar","Yakisugi, verkohlte Zeder"
+ITEM_CUBES,Cube marquetry,Würfelintarsie
+ITEM_SUNBURST,Sunburst,Strahlenkranz
+ITEM_CUTOUTS,Paper cutouts,Scherenschnitt
+ITEM_EVENING,Evening by the sea,Abend am Meer
+ITEM_SUMINAGASHI,Ink on water,Tusche auf Wasser
+ITEM_MARBLED,Marbled paper,Marmorpapier
+ITEM_PEBBLES,Stone floor,Steinboden
+ITEM_LINOCUT,Linocut,Linolschnitt
+GUIDE_ROLL,Throw the dice. You have three rolls per round.,Wirf die Würfel. Du hast drei Würfe pro Runde.
+GUIDE_HOLD,Tap a die to set it aside. It stays there on the next roll.,"Tippe einen Würfel an, um ihn abzulegen. Er bleibt beim nächsten Wurf liegen."
+GUIDE_ENTER,The colored numbers show what your throw is worth. Choose a field and enter it.,"Die farbigen Zahlen zeigen, was dein Wurf wert ist. Wähle ein Feld und trag ihn ein."
+GUIDE_COLLECTION,Playing unlocks new pieces. Tap one to see it on the table.,"Durchs Spielen schaltest du neue Stücke frei. Tippe eins an, um es auf dem Tisch zu sehen."

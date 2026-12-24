@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="432" height="432" viewBox="0 0 432 432">
+  <!-- Themed (monochrome) icon for Android 13+; the system tints it. -->
+  <g transform="translate(62 62) scale(1.2)">
+    <path fill-rule="evenodd" fill="#ffffff" d="M52 66 L196 56 L206 198 L60 206 Z M111 131 a17 17 0 1 0 34 0 a17 17 0 1 0 -34 0 Z M74 94 a15 15 0 1 0 30 0 a15 15 0 1 0 -30 0 Z M150 90 a15 15 0 1 0 30 0 a15 15 0 1 0 -30 0 Z M79 171 a15 15 0 1 0 30 0 a15 15 0 1 0 -30 0 Z M155 167 a15 15 0 1 0 30 0 a15 15 0 1 0 -30 0 Z"/>
+  </g>
+</svg>

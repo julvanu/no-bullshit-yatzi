@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="432" height="432" viewBox="0 0 432 432">
+  <!-- Adaptive icon foreground: content stays inside the 264 px safe circle. -->
+  <g transform="translate(62 62) scale(1.2)">
+    <path d="M52 66 L196 56 L206 198 L60 206 Z" fill="#0c1640" opacity=".35" transform="translate(6 9)"/>
+    <path d="M52 66 L126 58 L196 56 L203 130 L206 198 L132 204 L60 206 L54 134 Z" fill="#fffdf6"/>
+    <g fill="#e8442e"><circle cx="128" cy="131" r="19"/></g>
+    <g fill="#14245f"><circle cx="89" cy="94" r="15"/><circle cx="165" cy="90" r="15"/><circle cx="94" cy="171" r="15"/><circle cx="170" cy="167" r="15"/></g>
+  </g>
+</svg>
