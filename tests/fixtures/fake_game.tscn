@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://tests/fixtures/fake_game.gd" id="1_fake"]
+
+[node name="FakeGame" type="Node"]
+script = ExtResource("1_fake")

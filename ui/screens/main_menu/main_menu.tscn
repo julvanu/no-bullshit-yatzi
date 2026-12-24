@@ -1,0 +1,93 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/screens/main_menu/main_menu.gd" id="1_menu"]
+[ext_resource type="Script" path="res://ui/components/safe_area_container.gd" id="2_safe"]
+[ext_resource type="Texture2D" path="res://assets/branding/logo.svg" id="3_logo"]
+[ext_resource type="Script" path="res://ui/components/app_button.gd" id="4_button"]
+
+[node name="MainMenu" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_menu")
+
+[node name="SafeArea" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("2_safe")
+
+[node name="Layout" type="BoxContainer" parent="SafeArea"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 48
+vertical = true
+
+[node name="Header" type="VBoxContainer" parent="SafeArea/Layout"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+alignment = 1
+
+[node name="Logo" type="TextureRect" parent="SafeArea/Layout/Header"]
+custom_minimum_size = Vector2(300, 300)
+layout_mode = 2
+size_flags_horizontal = 4
+texture = ExtResource("3_logo")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Title" type="Label" parent="SafeArea/Layout/Header"]
+unique_name_in_owner = true
+auto_translate_mode = 2
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+text = "Game"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Menu" type="VBoxContainer" parent="SafeArea/Layout"]
+custom_minimum_size = Vector2(720, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+
+[node name="PlayButton" type="Button" parent="SafeArea/Layout/Menu"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"PrimaryButton"
+text = "MENU_PLAY"
+script = ExtResource("4_button")
+
+[node name="SettingsButton" type="Button" parent="SafeArea/Layout/Menu"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "MENU_SETTINGS"
+script = ExtResource("4_button")
+
+[node name="CreditsButton" type="Button" parent="SafeArea/Layout/Menu"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "MENU_CREDITS"
+script = ExtResource("4_button")
+
+[node name="QuitButton" type="Button" parent="SafeArea/Layout/Menu"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SecondaryButton"
+text = "MENU_QUIT"
+script = ExtResource("4_button")
+
+[node name="Version" type="Label" parent="SafeArea/Layout/Menu"]
+unique_name_in_owner = true
+auto_translate_mode = 2
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "v0.0.0"
+horizontal_alignment = 1

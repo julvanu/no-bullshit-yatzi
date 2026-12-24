@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="SceneRegistry" format=3]
+
+[ext_resource type="Script" path="res://core/scenes/scene_registry.gd" id="1_262wu"]
+
+[resource]
+script = ExtResource("1_262wu")
+scenes = Dictionary[StringName, String]({
+&"loading": "res://ui/screens/loading/loading_screen.tscn",
+&"main_menu": "res://game/menu/yatzi_menu.tscn",
+&"settings": "res://ui/screens/settings/settings_screen.tscn",
+&"credits": "res://ui/screens/credits/credits_screen.tscn",
+&"game": "res://ui/screens/game_host/game_host.tscn",
+&"collection": "res://game/collection/collection_screen.tscn"
+})

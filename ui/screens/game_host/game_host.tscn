@@ -1,0 +1,50 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/screens/game_host/game_host.gd" id="1_host"]
+[ext_resource type="PackedScene" path="res://game/game_root.tscn" id="2_game"]
+[ext_resource type="Script" path="res://ui/components/safe_area_container.gd" id="3_safe"]
+[ext_resource type="Script" path="res://ui/components/app_button.gd" id="4_button"]
+[ext_resource type="Texture2D" path="res://ui/theme/icons/pause.svg" id="5_icon"]
+[ext_resource type="PackedScene" path="res://ui/components/pause_overlay/pause_overlay.tscn" id="6_overlay"]
+
+[node name="GameHost" type="Control"]
+process_mode = 3
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_host")
+game_scene = ExtResource("2_game")
+
+[node name="GameSlot" type="Node" parent="."]
+unique_name_in_owner = true
+process_mode = 1
+
+[node name="Hud" type="CanvasLayer" parent="."]
+layer = 32
+
+[node name="SafeArea" type="MarginContainer" parent="Hud"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("3_safe")
+margin = 32
+
+[node name="PauseButton" type="Button" parent="Hud/SafeArea"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(128, 128)
+layout_mode = 2
+size_flags_horizontal = 8
+size_flags_vertical = 0
+icon = ExtResource("5_icon")
+icon_alignment = 1
+script = ExtResource("4_button")
+
+[node name="PauseOverlay" parent="." instance=ExtResource("6_overlay")]
+unique_name_in_owner = true

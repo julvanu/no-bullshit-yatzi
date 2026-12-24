@@ -1,0 +1,114 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/components/settings/settings_panel.gd" id="1_panel"]
+[ext_resource type="Script" path="res://ui/components/settings/setting_slider.gd" id="2_slider"]
+[ext_resource type="Script" path="res://ui/components/settings/setting_option.gd" id="3_option"]
+[ext_resource type="Script" path="res://ui/components/settings/setting_toggle.gd" id="4_toggle"]
+[ext_resource type="Script" path="res://ui/components/app_button.gd" id="5_button"]
+[ext_resource type="Script" path="res://ui/components/settings/setting_reset_button.gd" id="6_reset"]
+[ext_resource type="PackedScene" path="res://game/settings_rows.tscn" id="7_game"]
+[ext_resource type="Script" path="res://ui/components/settings/admin_mode_section.gd" id="8_admin"]
+[ext_resource type="Script" path="res://ui/components/settings/update_section.gd" id="9_update"]
+
+[node name="SettingsPanel" type="VBoxContainer"]
+size_flags_horizontal = 3
+theme_override_constants/separation = 40
+script = ExtResource("1_panel")
+game_rows = ExtResource("7_game")
+
+[node name="AudioHeader" type="Label" parent="."]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "SETTINGS_AUDIO"
+
+[node name="MasterVolume" type="VBoxContainer" parent="."]
+layout_mode = 2
+script = ExtResource("2_slider")
+key = &"audio/master_volume"
+label_text = "SETTINGS_MASTER_VOLUME"
+
+[node name="SfxVolume" type="VBoxContainer" parent="."]
+layout_mode = 2
+script = ExtResource("2_slider")
+key = &"audio/sfx_volume"
+label_text = "SETTINGS_SFX_VOLUME"
+
+[node name="GameRows" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 40
+
+[node name="GeneralHeader" type="Label" parent="."]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "SETTINGS_GENERAL"
+
+[node name="Language" type="VBoxContainer" parent="."]
+layout_mode = 2
+script = ExtResource("3_option")
+key = &"general/locale"
+label_text = "SETTINGS_LANGUAGE"
+values = ["", "en", "de"]
+labels = ["LANGUAGE_SYSTEM", "English", "Deutsch"]
+
+[node name="FpsLimit" type="VBoxContainer" parent="."]
+layout_mode = 2
+script = ExtResource("3_option")
+key = &"display/max_fps"
+label_text = "SETTINGS_FPS_LIMIT"
+values = [30, 60, 120, 0]
+labels = ["30", "60", "120", "SETTINGS_FPS_UNLIMITED"]
+
+[node name="DarkMode" type="CheckButton" parent="."]
+layout_mode = 2
+text = "SETTINGS_DARK_MODE"
+script = ExtResource("4_toggle")
+key = &"display/dark_mode"
+
+[node name="Vibration" type="CheckButton" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+text = "SETTINGS_VIBRATION"
+script = ExtResource("4_toggle")
+key = &"general/vibration"
+
+[node name="ShowGuides" type="Button" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SecondaryButton"
+text = "SETTINGS_SHOW_GUIDES"
+script = ExtResource("6_reset")
+key = &"guide/seen"
+done_text = "SETTINGS_GUIDES_RESET"
+
+[node name="UpdateSection" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+script = ExtResource("9_update")
+
+[node name="DebugSection" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="DebugHeader" type="Label" parent="DebugSection"]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "SETTINGS_DEBUG"
+
+[node name="ShowFps" type="CheckButton" parent="DebugSection"]
+layout_mode = 2
+text = "SETTINGS_SHOW_FPS"
+script = ExtResource("4_toggle")
+key = &"debug/show_fps"
+
+[node name="AdminSection" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+script = ExtResource("8_admin")
+
+[node name="ResetButton" type="Button" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SecondaryButton"
+text = "SETTINGS_RESET"
+script = ExtResource("5_button")

@@ -1,0 +1,42 @@
+# Install once per clone: pre-commit install
+# Fast checks on staged files; the full gate is tools/check.sh (also run in CI).
+exclude: ^(addons/|\.godot/)
+# Also installs the pre-push hook. Commits and pushes to main are refused: work on a feature
+# branch and merge through a pull request (docs/DEV_WORKFLOW.md).
+default_install_hook_types: [pre-commit, pre-push]
+default_stages: [pre-commit]
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: check-added-large-files
+        args: [--maxkb=5120]
+      - id: no-commit-to-branch
+        args: [--branch, main]
+      - id: check-merge-conflict
+      - id: check-yaml
+      - id: detect-private-key
+      - id: end-of-file-fixer
+      - id: trailing-whitespace
+        exclude: \.md$
+      - id: mixed-line-ending
+        args: [--fix=lf]
+  - repo: https://github.com/Scony/godot-gdscript-toolkit
+    rev: 4.8.0
+    hooks:
+      - id: gdformat
+      - id: gdlint
+  - repo: https://github.com/shellcheck-py/shellcheck-py
+    rev: v0.12.0.1
+    hooks:
+      - id: shellcheck
+        args: [-x]
+  - repo: local
+    hooks:
+      - id: no-push-to-main
+        name: refuse pushes to main
+        entry: tools/no_push_to_main.sh
+        language: script
+        stages: [pre-push]
+        pass_filenames: false
+        always_run: true
