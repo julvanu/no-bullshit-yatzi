@@ -106,6 +106,11 @@ func current_id() -> StringName:
 	return _current.id if _current != null else &""
 
 
+## Where the card is (global canvas coordinates).
+func card_rect() -> Rect2:
+	return _card.get_global_rect()
+
+
 func current_step() -> int:
 	return _step
 
@@ -217,6 +222,8 @@ func _layout() -> void:
 			at.y = target.position.y - GuideSpotlight.PAD - GAP - _card.size.y
 		else:
 			at.y = target.end.y + GuideSpotlight.PAD + GAP
+	if _current.steps[_step].is_at_bottom():
+		at.y = size.y
 	_card.position = at.clamp(MARGIN, (size - _card.size - MARGIN).max(MARGIN))
 	_spotlight.target = target
 	_spotlight.card = _card.get_rect()

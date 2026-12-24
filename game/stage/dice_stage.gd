@@ -178,6 +178,11 @@ func tray_rect() -> Rect2:
 	return _set.rect_around(Vector3(0.0, TrayMesh.HEIGHT, 0.0), StageSet.TRAY_SIZE)
 
 
+## Where tray and dice rest are on the screen, rims included.
+func table_rect() -> Rect2:
+	return _set.table_rect()
+
+
 ## The dice jump for joy.
 func cheer(indices: Array[int]) -> void:
 	for i in indices.size():

@@ -42,7 +42,8 @@ func _draw() -> void:
 	draw_rect(Rect2(hole.end.x, hole.position.y, size.x - hole.end.x, hole.size.y), dim)
 	draw_rect(hole.grow(6.0 + pulse * 8.0), Color(frame, 0.25 * (1.0 - pulse)), false, 6.0)
 	draw_rect(hole, Color(frame, 0.9), false, 5.0)
-	_draw_arrow(hole, pulse, frame)
+	if not hole.intersects(card):
+		_draw_arrow(hole, pulse, frame)
 
 
 ## An arrow from the card to the highlighted rectangle, bobbing towards it.

@@ -19,6 +19,7 @@ var rect_source: Callable
 var _done: Array[Signal] = []
 var _practice := Callable()
 var _anywhere := false
+var _at_bottom := false
 ## What is connected to each signal of [member _done] while the task is running.
 var _listeners: Array[Callable] = []
 
@@ -55,6 +56,17 @@ func task(done: Signal, practice := Callable()) -> GuideStep:
 func anywhere() -> GuideStep:
 	_anywhere = true
 	return self
+
+
+## The card goes to the bottom of the screen instead of next to the target: for steps during which
+## the player has to see what is around it.
+func at_bottom() -> GuideStep:
+	_at_bottom = true
+	return self
+
+
+func is_at_bottom() -> bool:
+	return _at_bottom
 
 
 func is_task() -> bool:

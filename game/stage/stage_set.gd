@@ -51,6 +51,25 @@ func fit(rect: Rect2) -> void:
 		TRAY_SIZE.x + 0.35, depth * cos(_TILT) + TrayMesh.HEIGHT * sin(_TILT) + 0.5
 	)
 	var scale_px := minf(rect.size.x / units.x, rect.size.y / units.y)
+	# Perspective makes the near rim wider: measure, and correct until it fits exactly.
+	var center := rect.get_center()
+	for i in 4:
+		_aim(scale_px, center, view)
+		var table := table_rect()
+		scale_px *= minf(rect.size.x / table.size.x, rect.size.y / table.size.y)
+		center += rect.get_center() - table.get_center()
+	_aim(scale_px, center, view)
+	_cover_screen_with_table(view)
+
+
+## Where tray and dice rest are on the screen, rims included.
+func table_rect() -> Rect2:
+	var tray := rect_around(Vector3(0.0, TrayMesh.HEIGHT, 0.0), TRAY_SIZE)
+	return tray.merge(rect_around(Vector3(0.0, TrayMesh.HEIGHT, rest_z()), REST_SIZE))
+
+
+## Points the camera so that the middle of the table is at [param center] of the screen.
+func _aim(scale_px: float, center: Vector2, view: Vector2) -> void:
 	var distance := view.y / (2.0 * scale_px * tan(deg_to_rad(_FOV) * 0.5))
 	var target := Vector3(0.0, TrayMesh.FLOOR, _center_z())
 	_camera.position = target + Vector3(0.0, cos(_TILT), sin(_TILT)) * distance
@@ -59,11 +78,10 @@ func fit(rect: Rect2) -> void:
 	_camera.near = distance * 0.7
 	_camera.far = distance * 1.3
 	_sun.directional_shadow_max_distance = _camera.far
-	var from_center := rect.get_center() - view * 0.5
+	var from_center := center - view * 0.5
 	_camera_home = Vector2(-from_center.x, from_center.y) / scale_px
 	_camera.h_offset = _camera_home.x
 	_camera.v_offset = _camera_home.y
-	_cover_screen_with_table(view)
 
 
 ## The part of the screen that a flat rectangle around [param center] takes up.

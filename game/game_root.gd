@@ -7,7 +7,7 @@ extends GameRoot
 signal throw_ended
 signal die_tapped
 
-const _STAMP := preload("res://assets/audio/sfx/stamp.wav")
+const _WRITE := preload("res://assets/audio/sfx/write.wav")
 const _YATZI := preload("res://assets/audio/sfx/yatzi.wav")
 const _UNLOCK := preload("res://assets/audio/sfx/unlock.wav")
 const _FINISH := preload("res://assets/audio/sfx/finish.wav")
@@ -146,9 +146,9 @@ func enter() -> void:
 	_chosen = -1
 	if current.score(category) < 0:
 		return
-	hud.sheet.field(category).stamp()
-	_sounds.play(_STAMP)
-	_sounds.buzz(24)
+	hud.sheet.field(category).write()
+	_sounds.play(_WRITE)
+	_sounds.buzz(16)
 	_refresh()
 	if current.is_finished():
 		_finish()
@@ -169,6 +169,11 @@ func use_skin(item: Cosmetic) -> void:
 ## Where the tray is on the screen, for the guide.
 func tray_rect() -> Rect2:
 	return stage.tray_rect()
+
+
+## The table and the score sheet: what the player compares to choose a field.
+func score_rect() -> Rect2:
+	return stage.table_rect().merge(hud.sheet.get_global_rect())
 
 
 func chosen() -> int:

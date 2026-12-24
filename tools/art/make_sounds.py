@@ -33,6 +33,20 @@ def sequence(notes, step, tail=1.4):
     return out
 
 
+def pen(strokes):
+    """A pen scratching over paper: one burst of filtered noise per stroke."""
+    out = np.zeros(int(RATE * 0.4))
+    for start, length in strokes:
+        n = int(RATE * length)
+        spectrum = np.fft.rfft(rng.normal(size=n))
+        f = np.fft.rfftfreq(n, 1 / RATE)
+        spectrum *= np.exp(-((np.log2(np.maximum(f, 1) / 3200)) ** 2) / 0.9)
+        t = np.linspace(0, 1, n)
+        at = int(RATE * start)
+        out[at : at + n] += np.fft.irfft(spectrum, n) * np.sin(np.pi * t) ** 0.6 * (1 + 0.4 * np.sin(t * 70))
+    return out
+
+
 def save(name, data, peak=0.8):
     data = data / np.abs(data).max() * peak
     fade = min(400, data.size)
@@ -51,11 +65,11 @@ def main():
         k = rng.uniform(0.9, 1.12)
         save(f"clack_{i + 1}", modes(0.09, [(2350 * k, 0.8, 120), (3900 * k, 0.6, 170), (6100 * k, 0.35, 260)], 0.4, 1200), 0.6)
     save("place", modes(0.16, [(330, 1.0, 50), (880, 0.45, 80), (1900, 0.2, 140)], 0.25, 900), 0.6)
-    save("stamp", modes(0.28, [(95, 1.0, 22), (170, 0.6, 34), (420, 0.2, 70)], 0.5, 130), 0.85)
     c, d, e, g, a = 523.25, 587.33, 659.25, 783.99, 880.0
     save("yatzi", sequence([c, e, g, 2 * c, (g, 2 * e), (2 * c, 2 * g)], 0.095), 0.8)
     save("unlock", sequence([a, 2 * d, (2 * e, a)], 0.12), 0.6)
     save("finish", sequence([(c, g), (d, a), (e, 2 * c)], 0.17), 0.65)
+    save("write", pen([(0.0, 0.10), (0.13, 0.07), (0.23, 0.12)]), 0.4)
 
 
 if __name__ == "__main__":

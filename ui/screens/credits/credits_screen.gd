@@ -23,6 +23,7 @@ func _ready() -> void:
 		"Gasoek One, © 2022 The Gasoek Project Authors (https://github.com/JAMO-TYPEFACE/Gasoek).\n"
 		+ "Familjen Grotesk, © 2021 The Familjen Grotesk Project Authors"
 		+ " (https://github.com/Familjen-Sthlm/Familjen-Grotesk).\n"
+		+ "Covered By Your Grace, © 2010 Kimberly Geswein (kimberlygeswein.com).\n"
 		+ "SIL Open Font License 1.1"
 	)
 	_third_party.text = third_party_summary()

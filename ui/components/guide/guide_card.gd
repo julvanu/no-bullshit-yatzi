@@ -8,7 +8,7 @@ signal skip_requested
 const WIDTH := 900.0
 
 var _counter := UiKit.left_label("", &"MutedLabel", false)
-var _text := UiKit.left_label("", &"HeadingLabel")
+var _text := UiKit.left_label("")
 var _next := UiKit.button("GUIDE_NEXT", &"PrimaryButton")
 var _skip := UiKit.button("GUIDE_SKIP", &"SecondaryButton")
 

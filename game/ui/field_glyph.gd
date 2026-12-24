@@ -1,6 +1,6 @@
 class_name FieldGlyph
 extends RefCounted
-## Little pictures of the 13 fields: pips for the upper section, stacked blocks for the lower.
+## Little sketches of the 13 fields: pips for the upper section, stacked blocks for the lower.
 
 
 static func draw(on: CanvasItem, category: YatziRules.Category, rect: Rect2, color: Color) -> void:
@@ -40,9 +40,7 @@ static func pips(value: int) -> PackedVector2Array:
 
 static func _draw_pips(on: CanvasItem, value: int, rect: Rect2, color: Color) -> void:
 	var box := rect.grow(-rect.size.x * 0.04)
-	var outline := CutPaper.outline(box, value * 3, rect.size.x * 0.04)
-	outline.append(outline[0])
-	on.draw_polyline(outline, color, rect.size.x * 0.075, true)
+	_draw_block(on, box, color, value)
 	for at in pips(value):
 		on.draw_circle(
 			rect.get_center() + at * rect.size.x * 0.24,
@@ -55,9 +53,15 @@ static func _draw_pips(on: CanvasItem, value: int, rect: Rect2, color: Color) ->
 
 
 static func _draw_block(on: CanvasItem, rect: Rect2, color: Color, block_seed: int) -> void:
-	CutPaper.draw_piece(
-		on.get_canvas_item(), CutPaper.outline(rect, block_seed, rect.size.x * 0.08), color
+	var corners := PackedVector2Array(
+		[
+			rect.position,
+			Vector2(rect.end.x, rect.position.y),
+			rect.end,
+			Vector2(rect.position.x, rect.end.y)
+		]
 	)
+	Ink.outline(on, corners, color, block_seed * 5, 3.5)
 
 
 static func _draw_columns(on: CanvasItem, columns: Array[int], rect: Rect2, color: Color) -> void:
@@ -82,7 +86,7 @@ static func _draw_star(on: CanvasItem, rect: Rect2, color: Color) -> void:
 	for i in 10:
 		var reach := rect.size.x * (0.54 if i % 2 == 0 else 0.25)
 		points.append(rect.get_center() + Vector2.from_angle(TAU * i / 10.0 - PI / 2.0) * reach)
-	CutPaper.draw_piece(on.get_canvas_item(), points, color)
+	Ink.outline(on, points, color, 9, 4.0)
 
 
 static func _draw_wave(on: CanvasItem, rect: Rect2, color: Color) -> void:
@@ -90,4 +94,4 @@ static func _draw_wave(on: CanvasItem, rect: Rect2, color: Color) -> void:
 	for i in 25:
 		var t := i / 24.0
 		points.append(rect.position + Vector2(t, 0.5 + 0.26 * sin(t * TAU * 1.5)) * rect.size)
-	on.draw_polyline(points, color, rect.size.x * 0.17, true)
+	on.draw_polyline(points, color, rect.size.x * 0.09, true)
