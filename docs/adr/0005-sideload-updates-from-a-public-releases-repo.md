@@ -1,6 +1,6 @@
 # ADR 0005: Sideload releases with in-game updates from a public releases repository
 
-- Status: accepted
+- Status: accepted (extended by ADR 0006)
 - Date: 2026-12-20
 
 ## Context

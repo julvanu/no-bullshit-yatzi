@@ -35,6 +35,7 @@ PAUSE_TITLE,Paused,Pause
 PAUSE_RESUME,Resume,Weiter
 PAUSE_MAIN_MENU,Main menu,Hauptmenü
 SETTINGS_UPDATES,Updates,Updates
+SETTINGS_AUTOMATIC_UPDATES,Load updates automatically,Updates automatisch laden
 UPDATE_CURRENT_VERSION,Version %s (build %d),Version %s (Build %d)
 UPDATE_CHECK,Check for updates,Nach Updates suchen
 UPDATE_CHECKING,Checking for updates…,Suche nach Updates…
@@ -43,7 +44,7 @@ UPDATE_AVAILABLE,New version: %s (build %d),Neue Version: %s (Build %d)
 UPDATE_DOWNLOAD,Download update (%.1f MB),Update laden (%.1f MB)
 UPDATE_DOWNLOADING,Downloading…,Wird geladen…
 UPDATE_VERIFYING,Checking the download…,Download wird geprüft…
-UPDATE_INSTALL,Install update,Update installieren
+UPDATE_INSTALL,Install new version,Neue Version installieren
 UPDATE_INSTALL_HINT,"Android will ask whether this game may install updates. Allow it once, go back and tap Install. Your progress is kept.","Android fragt, ob dieses Spiel Updates installieren darf. Erlaube es einmal, geh zurück und tippe auf Installieren. Dein Fortschritt bleibt erhalten."
 UPDATE_ERROR_NETWORK,No connection to the update server. Try again later.,Keine Verbindung zum Update-Server. Versuch es später noch einmal.
 UPDATE_ERROR_INVALID,The update information is invalid.,Die Update-Information ist ungültig.

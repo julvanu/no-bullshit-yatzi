@@ -15,6 +15,8 @@ extends MarginContainer
 const KEYBOARD_GAP := 32.0
 ## How quickly the content follows the keyboard (higher is faster).
 const KEYBOARD_FOLLOW := 14.0
+## Frames between two looks at the safe area on a phone.
+const SAFE_AREA_FRAMES := 15
 
 ## Extra margin in base-viewport pixels, added on top of the safe-area insets.
 @export var margin := 64:
@@ -36,6 +38,8 @@ var _animate := true
 ## Frames of work left to bring the focus into view: 2 = scroll it into view, 1 = measure.
 var _reveal_step := 0
 var _poll_keyboard := false
+var _safe_area := Rect2i()
+var _window := Vector2i.ZERO
 var _keyboard_height := 0
 var _keyboard_focus: Control
 
@@ -51,6 +55,8 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if _poll_keyboard:
 		_poll()
+		if Engine.get_process_frames() % SAFE_AREA_FRAMES == 0:
+			follow_safe_area(DisplayServer.get_display_safe_area(), DisplayServer.window_get_size())
 	if _reveal_step > 0:
 		_reveal()
 	elif keyboard_offset != _keyboard_target:
@@ -66,11 +72,8 @@ func _process(delta: float) -> void:
 
 ## Recomputes the margins from the current safe area.
 func update_margins() -> void:
-	var visible_rect := get_viewport().get_visible_rect()
-	var safe := PlatformService.compute_safe_rect(
-		DisplayServer.get_display_safe_area(), DisplayServer.window_get_size(), visible_rect
-	)
-	apply_insets(visible_rect, safe)
+	_window = Vector2i.ZERO  # Whatever it was: the viewport changed.
+	follow_safe_area(DisplayServer.get_display_safe_area(), DisplayServer.window_get_size())
 
 
 ## Sets the margins for the given visible and safe rects (viewport coordinates).
@@ -80,6 +83,17 @@ func apply_insets(visible_rect: Rect2, safe: Rect2) -> void:
 	_insets[2] = ceili(visible_rect.end.x - safe.end.x)
 	_insets[3] = ceili(visible_rect.end.y - safe.end.y)
 	_apply_margins()
+
+
+## Updates the margins if the display's safe area or the window (screen pixels) is not what it was.
+## Android reports its bars late, and shows and hides them without resizing the viewport.
+func follow_safe_area(safe_area: Rect2i, window: Vector2i) -> void:
+	if safe_area == _safe_area and window == _window:
+		return
+	_safe_area = safe_area
+	_window = window
+	var visible_rect := get_viewport().get_visible_rect()
+	apply_insets(visible_rect, PlatformService.compute_safe_rect(safe_area, window, visible_rect))
 
 
 ## Keeps the focused control inside this container out from under a keyboard that starts at

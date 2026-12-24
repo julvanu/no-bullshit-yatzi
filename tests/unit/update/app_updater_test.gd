@@ -131,3 +131,36 @@ func test_state_changes_are_signalled() -> void:
 	assert_array(states).is_equal(
 		[AppUpdater.State.AVAILABLE, AppUpdater.State.VERIFYING, AppUpdater.State.READY]
 	)
+
+
+func test_a_finished_download_is_used_again_after_a_restart() -> void:
+	await _download(42, _apk_sha256())
+	var restarted: AppUpdater = auto_free(AppUpdater.new())
+	restarted.platform = _platform
+	restarted.current_build = 41
+	restarted.manifest_url = MANIFEST_URL
+	restarted.download_dir = _updater.download_dir
+	add_child(restarted)
+	restarted.apply_manifest_response(
+		HTTPRequest.RESULT_SUCCESS, 200, _manifest_body(42, _apk_sha256(), APK_BYTES.length())
+	)
+	restarted.download()
+	# Verifying may already be done; loading it again would be DOWNLOADING.
+	assert_int(restarted.state).is_not_equal(AppUpdater.State.DOWNLOADING)
+	while restarted.is_busy():
+		await get_tree().process_frame
+	assert_int(restarted.state).is_equal(AppUpdater.State.READY)
+
+
+func test_downloads_of_other_builds_are_deleted() -> void:
+	await _download(42, _apk_sha256())
+	var old := _updater.apk_path
+	_updater.apply_manifest_response(
+		HTTPRequest.RESULT_SUCCESS, 200, _manifest_body(43, _apk_sha256(), APK_BYTES.length())
+	)
+	assert_bool(FileAccess.file_exists(old)).is_false()
+
+
+func test_version_text_names_the_build_if_there_is_one() -> void:
+	assert_str(AppUpdater.version_text("0.2.0", 0)).is_equal("v0.2.0")
+	assert_str(AppUpdater.version_text("0.2.0", 7)).is_equal("v0.2.0 (7)")

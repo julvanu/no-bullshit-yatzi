@@ -27,6 +27,8 @@ const VIBRATION := &"general/vibration"
 const MAX_FPS := &"display/max_fps"
 ## Dark look of the whole app; off is the light look ([ThemeSwitch]).
 const DARK_MODE := &"display/dark_mode"
+## Look for new sideload builds and download them without being asked ([UpdatesService]).
+const AUTOMATIC_UPDATES := &"updates/automatic"
 const SHOW_FPS := &"debug/show_fps"
 ## Ids of the in-game guides the player has seen ([GuideBook]). Its default (none) shows every
 ## guide again.
@@ -67,6 +69,7 @@ func _init() -> void:
 	register(MAX_FPS, 60)
 	register(DARK_MODE, true)
 	register(SHOW_FPS, false)
+	register(AUTOMATIC_UPDATES, true)
 	register(GUIDES_SEEN, PackedStringArray())
 	register(ADMIN_MODE, false)
 

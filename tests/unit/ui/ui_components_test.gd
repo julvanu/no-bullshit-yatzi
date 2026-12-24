@@ -156,3 +156,14 @@ func test_unwrap_joins_hard_wrapped_lines() -> void:
 
 func test_third_party_summary_lists_components() -> void:
 	assert_str(CreditsScreen.third_party_summary()).contains("FreeType")
+
+
+func test_safe_area_follows_bars_that_appear_without_a_resize() -> void:
+	var container: SafeAreaContainer = auto_free(SafeAreaContainer.new())
+	container.margin = 0
+	add_child(container)
+	var height := container.get_viewport().get_visible_rect().size.y
+	container.follow_safe_area(Rect2i(0, 0, 100, 200), Vector2i(100, 200))
+	assert_int(container.get_theme_constant(&"margin_bottom")).is_equal(0)
+	container.follow_safe_area(Rect2i(0, 0, 100, 180), Vector2i(100, 200))
+	assert_int(container.get_theme_constant(&"margin_bottom")).is_equal(ceili(height * 0.1))

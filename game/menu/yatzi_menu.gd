@@ -8,9 +8,11 @@ const COLLECTION_SCENE := &"collection"
 ## Injected in tests; otherwise the autoloads are used.
 var save_game: SaveGameService
 var settings: SettingsService
+var updates: UpdatesService
 var profile: Profile
+var guides := GuideOverlay.new()
 
-var _stage := DiceStage.new()
+var stage := DiceStage.new()
 var _asked_twice := false
 
 @onready var _small_title: CutoutWord = %SmallTitle
@@ -18,6 +20,7 @@ var _asked_twice := false
 @onready var _stage_space: Control = %StageSpace
 @onready var _collection_button: Button = %CollectionButton
 @onready var _new_game_button: Button = %NewGameButton
+@onready var _update_button: Button = %UpdateButton
 @onready var _best_paper: PanelContainer = %BestPaper
 @onready var _best: Label = %Best
 
@@ -28,12 +31,14 @@ func _ready() -> void:
 		save_game = get_node_or_null(^"/root/SaveGame") as SaveGameService
 	if settings == null:
 		settings = get_node_or_null(^"/root/Settings") as SettingsService
+	if updates == null:
+		updates = get_node_or_null(^"/root/Updates") as UpdatesService
 	profile = Profile.load_from(save_game)
 	profile.admin_mode = settings != null and settings.is_admin_mode()
-	add_child(_stage)
-	add_child(StageSounds.new(_stage))
-	_stage.apply(profile)
-	_stage.show_values(PackedInt32Array([6, 1, 5, 3, 4]), [])
+	add_child(stage)
+	add_child(StageSounds.new(stage))
+	stage.apply(profile)
+	stage.show_values(PackedInt32Array([6, 1, 5, 3, 4]), [])
 	_stage_space.item_rect_changed.connect(_fit_stage)
 	_fit_stage.call_deferred()
 	_small_title.text = "No Bullshit"
@@ -46,14 +51,27 @@ func _ready() -> void:
 	_show_progress()
 	_collection_button.pressed.connect(_go_to.bind(COLLECTION_SCENE, false))
 	_new_game_button.pressed.connect(_ask_for_new_game)
+	guides.book.settings = settings
+	add_child(guides)
+	if updates != null:
+		_update_button.pressed.connect(updates.install)
+		updates.ready_to_install_changed.connect(_show_update)
+		_show_update(updates.is_ready_to_install())
+
+
+func on_back() -> void:
+	if guides.is_showing():
+		guides.skip()
+	else:
+		super()
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	var touch := event as InputEventScreenTouch
-	if touch != null and touch.pressed and _stage.tray_rect().has_point(touch.position):
+	if touch != null and touch.pressed and stage.tray_rect().has_point(touch.position):
 		get_viewport().set_input_as_handled()
-		if not _stage.is_throwing():
-			_stage.throw([0, 1, 2, 3, 4])
+		if not stage.is_throwing():
+			stage.throw([0, 1, 2, 3, 4])
 		return
 	super(event)
 
@@ -64,7 +82,14 @@ func _update_layout() -> void:
 
 
 func _fit_stage() -> void:
-	_stage.fit(_stage_space.get_global_rect())
+	stage.fit(_stage_space.get_global_rect())
+
+
+## A new version is downloaded: one more button, for which the tray makes room.
+func _show_update(is_ready: bool) -> void:
+	_update_button.visible = is_ready
+	if is_ready:
+		guides.offer(YatziGuides.UPDATE, YatziGuides.update(_update_button))
 
 
 func _dress(palette: TablePalette) -> void:
@@ -73,6 +98,7 @@ func _dress(palette: TablePalette) -> void:
 	YatziUi.dress_button(_play_button, palette.button, palette.on_button, 5)
 	_play_button.add_theme_font_size_override(&"font_size", 64)
 	YatziUi.dress_button(_new_game_button, palette.paper, palette.ink, 14)
+	YatziUi.dress_button(_update_button, palette.paper, palette.ink, 21)
 	YatziUi.dress_button(_collection_button, palette.paper_alt, palette.ink, 9)
 	var others: Array[Button] = [_settings_button, _credits_button, _quit_button]
 	for i in others.size():
