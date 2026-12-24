@@ -10,6 +10,8 @@ signal tray_space_changed(rect: Rect2)
 
 const _ROW_HEIGHT := Vector2(94, 124)
 const _BUTTON_HEIGHT := 156.0
+## The host's pause button at the top right.
+const _PAUSE_WIDTH := 128.0
 
 var sheet := ScoreSheet.new()
 var roll_button := RollButton.new()
@@ -40,6 +42,9 @@ func _init() -> void:
 	_tray_space.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_tray_space.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	column.add_child(_tray_space)
+	# The column moves alone when only the position of the notch or the system bar changes.
+	for part: Control in [column, _tray_space]:
+		part.item_rect_changed.connect(_report_tray_space)
 	column.add_child(sheet)
 	column.add_child(_buttons)
 	column.add_child(result)
@@ -63,7 +68,6 @@ func _ready() -> void:
 	add_child(_confetti)
 	add_child(_shout)
 	get_viewport().size_changed.connect(_size_sheet)
-	_tray_space.item_rect_changed.connect(_report_tray_space)
 	_size_sheet()
 
 
@@ -103,12 +107,14 @@ func show_result(is_over: bool) -> void:
 	result.visible = is_over
 
 
-## Throws a word onto the tray for a moment.
+## Throws a word into the gap between the total and the pause button for a moment: the dice stay
+## in sight.
 func shout(word: String) -> void:
-	var space := _tray_space.get_global_rect()
-	var height := minf(space.size.y * 0.5, 330.0)
-	_shout.global_position = Vector2(space.position.x, space.get_center().y - height * 0.72)
-	_shout.size = Vector2(space.size.x, height)
+	var total := _total_paper.get_global_rect()
+	var left := total.end.x + 20.0
+	var right := _tray_space.get_global_rect().end.x - _PAUSE_WIDTH - 20.0
+	_shout.global_position = Vector2(left, total.position.y)
+	_shout.size = Vector2(right - left, total.size.y)
 	_shout.text = word
 	_shout.visible = true
 	_shout.modulate.a = 1.0
@@ -119,6 +125,11 @@ func shout(word: String) -> void:
 	_shout_tween.tween_interval(1.7)
 	_shout_tween.tween_property(_shout, ^"modulate:a", 0.0, 0.3)
 	_shout_tween.tween_callback(_shout.hide)
+
+
+## Where the word of [method shout] is.
+func shout_rect() -> Rect2:
+	return _shout.get_global_rect()
 
 
 ## Confetti out of the tray.
@@ -165,7 +176,11 @@ func _show_total(value: int) -> void:
 ## Rows as high as the screen allows; the tray gets the rest.
 func _size_sheet() -> void:
 	var height := get_viewport().get_visible_rect().size.y
-	sheet.custom_minimum_size.y = clampf(height * 0.052, _ROW_HEIGHT.x, _ROW_HEIGHT.y) * 7.0 + 20.0
+	sheet.custom_minimum_size.y = (
+		clampf(height * 0.052, _ROW_HEIGHT.x, _ROW_HEIGHT.y) * ScoreSheet.LINES
+		+ ScoreSheet.BINDING
+		+ ScoreSheet.FOOT
+	)
 	result.custom_minimum_size.y = sheet.custom_minimum_size.y + _BUTTON_HEIGHT + 18.0
 
 
