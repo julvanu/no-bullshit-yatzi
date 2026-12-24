@@ -23,7 +23,10 @@ func _ready() -> void:
 	if platform == null:
 		platform = get_node_or_null(^"/root/Platform") as PlatformService
 	_title.text = str(ProjectSettings.get_setting("application/config/name", ""))
-	_version.text = "v%s" % ProjectSettings.get_setting("application/config/version", "0.0.0")
+	_version.text = AppUpdater.version_text(
+		ProjectSettings.get_setting("application/config/version", "0.0.0") as String,
+		ProjectSettings.get_setting(AppUpdater.BUILD_SETTING, 0) as int
+	)
 	_play_button.visible = router != null and router.has_scene(GAME_SCENE)
 	# Android apps don't have a quit button; back on the main menu closes the app.
 	_quit_button.visible = platform == null or not platform.is_mobile()

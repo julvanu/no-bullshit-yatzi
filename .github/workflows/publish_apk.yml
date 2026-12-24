@@ -1,9 +1,10 @@
-# Publishes a signed sideload APK for every merge to main (ADR 0005, docs/RELEASE.md). It
-# stamps the build number and the update URL into the build, then creates a release with the
-# APK and latest.json in the PUBLIC repository "<this repository>-releases". Players update in
-# the game: Settings → Updates → "Check for updates".
-# Dormant until the secrets exist (like release.yml): ANDROID_KEYSTORE_BASE64,
-# ANDROID_KEYSTORE_ALIAS, ANDROID_KEYSTORE_PASSWORD and RELEASES_TOKEN.
+# Publishes a signed sideload APK for every merge to main (ADR 0005, ADR 0006, docs/RELEASE.md).
+# It stamps the build number and the update URL into the build, then creates a release with the
+# APK and latest.json. Installed games find and download it by themselves.
+# Where: this repository's own releases (it must be public), with the workflow's own token. With
+# the secret RELEASES_TOKEN: the PUBLIC repository "<this repository>-releases" instead.
+# Dormant until the signing key exists (like release.yml): ANDROID_KEYSTORE_BASE64,
+# ANDROID_KEYSTORE_ALIAS and ANDROID_KEYSTORE_PASSWORD.
 name: Publish APK
 
 on:
@@ -17,23 +18,23 @@ concurrency:
   cancel-in-progress: false
 
 permissions:
-  contents: read
+  contents: write # creates the release
   pull-requests: read
 
 jobs:
   publish:
-    name: Signed APK to the releases repository
+    name: Signed APK as a release
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     env:
-      HAS_SECRETS: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' && secrets.RELEASES_TOKEN != '' }}
-      RELEASES_REPO: ${{ github.repository }}-releases
+      HAS_SECRETS: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+      RELEASES_REPO: ${{ secrets.RELEASES_TOKEN != '' && format('{0}-releases', github.repository) || github.repository }}
     steps:
       - name: Secrets missing
         if: env.HAS_SECRETS != 'true'
         run: |
-          echo "::notice::No signing key or RELEASES_TOKEN configured, nothing published (see docs/RELEASE.md)."
+          echo "::notice::No signing key configured, nothing published (see docs/RELEASE.md)."
 
       - uses: actions/checkout@v7
         if: env.HAS_SECRETS == 'true'
@@ -49,15 +50,15 @@ jobs:
       - name: Check the releases repository and choose the build number
         if: env.HAS_SECRETS == 'true'
         env:
-          GH_TOKEN: ${{ secrets.RELEASES_TOKEN }}
+          GH_TOKEN: ${{ secrets.RELEASES_TOKEN || github.token }}
           RUN_NUMBER: ${{ github.run_number }}
         run: |
           visibility="$(gh api "repos/$RELEASES_REPO" --jq .visibility)" || {
-            echo "::error::$RELEASES_REPO not found or RELEASES_TOKEN cannot read it (docs/RELEASE.md)."
+            echo "::error::$RELEASES_REPO not found or the token cannot read it (docs/RELEASE.md)."
             exit 1
           }
           if [ "$visibility" != "public" ]; then
-            echo "::error::$RELEASES_REPO must be public: the game downloads updates without a token."
+            echo "::error::$RELEASES_REPO must be public: the game downloads updates without a token (docs/RELEASE.md)."
             exit 1
           fi
           gh api "repos/$RELEASES_REPO/commits?per_page=1" > /dev/null || {
@@ -134,8 +135,8 @@ jobs:
           {
             echo "Version $VERSION, build $BUILD."
             echo
-            echo "Install: download the APK on the phone and open it. Updates: in the game,"
-            echo "Settings → Updates → Check for updates."
+            echo "Install: download the APK on the phone and open it. From then on the game"
+            echo "downloads new versions by itself and offers them in the menu."
             echo
             git log -1 --format=%B | grep -v '^Merge pull request' || true
           } > build/publish/notes.md
@@ -144,9 +145,11 @@ jobs:
       - name: Publish the release
         if: env.HAS_SECRETS == 'true'
         env:
-          GH_TOKEN: ${{ secrets.RELEASES_TOKEN }}
+          GH_TOKEN: ${{ secrets.RELEASES_TOKEN || github.token }}
         run: |
-          gh release create "$TAG" --repo "$RELEASES_REPO" --latest \
+          target=()
+          if [ "$RELEASES_REPO" = "$GITHUB_REPOSITORY" ]; then target=(--target "$GITHUB_SHA"); fi
+          gh release create "$TAG" --repo "$RELEASES_REPO" --latest "${target[@]}" \
             --title "$VERSION (build $BUILD)" --notes-file build/publish/notes.md \
             "build/publish/$APK_NAME" build/publish/latest.json
           echo "::notice::Published $TAG: https://github.com/$RELEASES_REPO/releases/tag/$TAG"

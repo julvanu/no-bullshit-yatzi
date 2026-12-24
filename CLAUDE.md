@@ -45,6 +45,7 @@ When unsure about an API, check the 4.8 class reference instead of guessing.
   | `SaveGame` | `SaveGameService` | versioned JSON save slots with migrations, atomic writes, backup |
   | `Audio` | `AudioService` | buses Master/Music/SFX/UI, music crossfade, pooled SFX |
   | `Platform` | `PlatformService` | lifecycle → EventBus, Android back, haptics, safe area |
+  | `Updates` | `UpdatesService` | finds and downloads new sideload builds by itself (ADR 0006) |
   | `SceneRouter` | `SceneRouterService` | scene changes: fade, threaded loading, loading screen, back history |
   | `DebugOverlay` | `DebugOverlayService` | performance overlay in debug builds (F3) |
 
@@ -326,11 +327,12 @@ tools/new_game.py --name "X" --package com.me.x [--orientation landscape]   # te
   {PATH,USER,PASSWORD}` environment variables or GitHub secrets.
 - `DebugOverlay` (autoload, debug builds only): FPS, frame time, draw calls, memory. Toggle with
   F3 or the "Show performance overlay" setting.
-- **Sideload releases and in-game updates** (ADR 0005, `docs/RELEASE.md`): every merge to
-  `main` publishes a signed APK and `latest.json` to the public repo `<repo>-releases`
-  (`.github/workflows/publish_apk.yml`, `tools/sideload_release.py`). `AppUpdater`
-  (`core/update/`) and `UpdateSection` (settings) check, download, verify (SHA-256) and install
-  it via `Platform.install_apk`. Only CI-stamped builds (project settings
+- **Sideload releases and in-game updates** (ADR 0005, ADR 0006, `docs/RELEASE.md`): every merge
+  to `main` publishes a signed APK and `latest.json` as a release of this public repository
+  (`.github/workflows/publish_apk.yml`, `tools/sideload_release.py`; dormant without the signing
+  secrets). `Updates` looks for a new build and downloads it by itself, the menu offers it;
+  `AppUpdater` (`core/update/`) does the work (SHA-256, `Platform.install_apk`), and
+  `UpdateSection` (settings) shows it and switches it off. Only CI-stamped builds (project settings
   `updates/build_number`, `updates/manifest_url`) on Android show the section; never commit
   stamped values. The `Android Play` preset must not get `REQUEST_INSTALL_PACKAGES`.
 

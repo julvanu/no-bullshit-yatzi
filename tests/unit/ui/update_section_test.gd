@@ -106,3 +106,9 @@ func test_failure_shows_the_reason_and_allows_retry() -> void:
 	assert_str(section.status_label.text).is_equal(tr("UPDATE_ERROR_NETWORK"))
 	assert_str(section.action_button.text).is_equal(tr("UPDATE_CHECK"))
 	assert_bool(section.action_button.disabled).is_false()
+
+
+func test_automatic_updates_can_be_switched_off() -> void:
+	var section := _section()
+	section.automatic_toggle.button_pressed = false
+	assert_bool(_settings.get_value(SettingsService.AUTOMATIC_UPDATES) as bool).is_false()

@@ -42,18 +42,21 @@ request and push to `main`; download it from the run's artifacts.
 
 ## Sideload releases with in-game updates (you, friends and family)
 
-Decision: `docs/adr/0005-sideload-updates-from-a-public-releases-repo.md`. Every merge to `main`
-runs `.github/workflows/publish_apk.yml`:
+Decisions: `docs/adr/0005-sideload-updates-from-a-public-releases-repo.md`,
+`docs/adr/0006-automatic-updates.md`. Every merge to `main` runs
+`.github/workflows/publish_apk.yml`:
 
 1. It builds a signed release APK (preset `Android APK`) and stamps two values into it: the
    build number (also the Android version code; it only grows) and the address of the update
-   information, `https://github.com/<owner>/<repo>-releases/releases/latest/download/latest.json`.
-2. It creates a release in the **public** repository `<repo>-releases` (the game's repository
-   name plus `-releases`) with the APK and `latest.json` (build, version, APK URL, SHA-256, size).
-   The game's own repository stays private; the releases repository holds nothing but builds.
-3. In the game: **Settings → Updates → Check for updates**. The section only appears in builds
-   published this way, on Android. It downloads the APK, checks its size and SHA-256, and opens
-   Android's installer. Saves and settings stay, because the update is signed with the same key.
+   information, `https://github.com/<owner>/<repo>/releases/latest/download/latest.json`.
+2. It creates a release in **this repository** with the APK and `latest.json` (build, version,
+   APK URL, SHA-256, size). The repository must be public. A private game sets the secret
+   `RELEASES_TOKEN` and publishes to the public repository `<repo>-releases` instead (ADR 0005).
+3. The game looks for a new build at its start and when it comes back to the foreground (at most
+   every 15 minutes), downloads it, checks its size and SHA-256, and offers it in the menu:
+   "Install new version" opens Android's installer. **Settings → Updates** does the same by hand
+   and switches the automatic part off. Only builds published this way, on Android, do this.
+   Saves and settings stay, because the update is signed with the same key.
 
 ### One-time setup per game
 
@@ -61,29 +64,31 @@ runs `.github/workflows/publish_apk.yml`:
    `ANDROID_KEYSTORE_ALIAS` and `ANDROID_KEYSTORE_PASSWORD` in the game repository
    (Settings → Secrets and variables → Actions). Keep an offline backup of the keystore and
    its password: without them no installed copy can ever be updated again.
-2. **Releases repository:** create `<owner>/<repo>-releases` on GitHub, **public**, with a
-   README (a release needs at least one commit).
-3. **Token for CI:** GitHub → Settings → Developer settings → Fine-grained tokens → generate:
-   resource owner = you, repository access = only `<repo>-releases`, permission
-   **Contents: Read and write**, nothing else. Save it as the secret `RELEASES_TOKEN` in the
-   game repository. When it expires, create a new one and replace the secret.
-4. Merge a pull request (or run "Publish APK" by hand on `main`). The run's summary links the
-   release.
+2. Merge a pull request (or run "Publish APK" by hand on `main`). The release appears on the
+   repository's releases page.
+3. Only for a private game repository: create `<owner>/<repo>-releases`, **public**, with a
+   README, and a fine-grained token (resource owner = you, repository access = only
+   `<repo>-releases`, permission **Contents: Read and write**, nothing else) as the secret
+   `RELEASES_TOKEN`. When it expires, create a new one and replace the secret.
 
 ### Installing on a phone (once per person)
 
 1. Uninstall any debug build of the game first (different signing key; this deletes its data).
-2. Open the release page `https://github.com/<owner>/<repo>-releases/releases/latest` on the
-   phone, download the APK and open it. Android asks to allow installs from the browser: allow
-   it once. Play Protect may warn about an unknown app; choose to install anyway.
-3. From then on, update from the game's settings. Before the first update, Android asks once
-   whether the game may install apps; the game explains this right above the Install button.
+   CI's debug APKs are each signed with a new throwaway key, so Android refuses to install one
+   over another ("App not installed") and keeps the old one: uninstall before each of them.
+2. Open the release page `https://github.com/<owner>/<repo>/releases/latest` on the phone,
+   download the APK and open it. Android asks to allow installs from the browser: allow it once.
+   Play Protect may warn about an unknown app; choose to install anyway.
+3. From then on the game updates itself. Before the first update, Android asks once whether the
+   game may install apps; the game explains this next to the button.
+
+The menu shows which build is running: `v0.2.0 (12)`.
 
 ### Security notes
 
 - Android installs an update only if it is signed with the same key, so a swapped or damaged
   APK is refused. The game also checks the SHA-256 from `latest.json`, accepts downloads only
-  from the releases repository, over HTTPS, and only builds newer than its own.
+  from the repository it was published in, over HTTPS, and only builds newer than its own.
 - The APK contains no secrets. Like any APK, it can be unpacked; Godot scripts in it are easy
   to read. Never put keys or passwords into the game.
 - Only merged pull requests are published (`tools/ci_merged_via_pr.sh`); the keystore and

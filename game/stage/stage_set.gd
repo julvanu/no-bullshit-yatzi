@@ -19,12 +19,20 @@ var _sun := DirectionalLight3D.new()
 var _camera := Camera3D.new()
 var _camera_home := Vector2.ZERO
 var _table := MeshInstance3D.new()
+## The part of the screen that tray and rest fill.
+var _space := Rect2()
 
 
 func _init() -> void:
 	_build_light()
 	_build_table()
 	_build_tray()
+
+
+func _ready() -> void:
+	# The camera's place depends on the whole screen too. It can change while the free part stays
+	# where it is (Android shows or hides its bars), and then nobody calls [method fit].
+	get_viewport().size_changed.connect(func() -> void: fit(_space))
 
 
 func _process(delta: float) -> void:
@@ -43,6 +51,7 @@ func shake(strength: float) -> void:
 
 ## Moves the camera so that tray and rest fill [param rect] (viewport coordinates).
 func fit(rect: Rect2) -> void:
+	_space = rect
 	if not is_inside_tree() or not rect.has_area():
 		return
 	var view := get_viewport().get_visible_rect().size

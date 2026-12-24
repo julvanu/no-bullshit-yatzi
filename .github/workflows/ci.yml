@@ -113,6 +113,10 @@ jobs:
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install \
             "platform-tools" "build-tools;36.1.0" "platforms;android-36"
 
+      # The menu shows the number, so that it is clear which build is on a phone.
+      - name: Stamp build number
+        run: python3 tools/sideload_release.py stamp --build "$GITHUB_RUN_NUMBER"
+
       - name: Export debug APK
         run: tools/export_android.sh
 

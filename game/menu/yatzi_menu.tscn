@@ -57,6 +57,14 @@ layout_mode = 2
 size_flags_vertical = 3
 mouse_filter = 2
 
+[node name="UpdateButton" type="Button" parent="SafeArea/Layout"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(0, 132)
+layout_mode = 2
+text = "UPDATE_INSTALL"
+script = ExtResource("4_button")
+
 [node name="PlayRow" type="HBoxContainer" parent="SafeArea/Layout"]
 layout_mode = 2
 theme_override_constants/separation = 24

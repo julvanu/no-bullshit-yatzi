@@ -12,7 +12,7 @@ extends VBoxContainer
 const INSTALL_HINT_SEEN := &"updates/install_hint_seen"
 const _BYTES_PER_MB := 1024.0 * 1024.0
 
-## Injected in tests; otherwise the section creates its own.
+## Injected in tests; otherwise the one of the `Updates` autoload, or its own without that.
 var updater: AppUpdater
 ## Injected in tests or via [method bind]; otherwise the `Settings` autoload.
 var settings: SettingsService
@@ -21,10 +21,14 @@ var status_label: Label
 var hint_label: Label
 var progress_bar: ProgressBar
 var action_button: Button
+var automatic_toggle := SettingToggle.new()
 
 
 func _ready() -> void:
 	add_theme_constant_override(&"separation", 16)
+	var updates := get_node_or_null(^"/root/Updates") as UpdatesService
+	if updater == null and updates != null:
+		updater = updates.updater
 	if updater == null:
 		updater = AppUpdater.new()
 	if updater.get_parent() == null:
@@ -94,6 +98,10 @@ func _build_rows() -> void:
 	action_button.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	action_button.pressed.connect(press_action)
 	add_child(action_button)
+	automatic_toggle.key = SettingsService.AUTOMATIC_UPDATES
+	automatic_toggle.text = "SETTINGS_AUTOMATIC_UPDATES"
+	automatic_toggle.settings = settings
+	add_child(automatic_toggle)
 
 
 func _data_label() -> Label:

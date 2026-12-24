@@ -25,7 +25,8 @@ const DOWNLOAD_TIMEOUT_SEC := 900.0
 var current_build := 0
 ## Where `latest.json` is published; "" for builds not published by CI.
 var manifest_url := ""
-## Folder for downloaded APKs; emptied on start. Tests use a temporary folder.
+## Folder for downloaded APKs. A finished download stays until it is installed, so that it isn't
+## loaded again after a restart. Tests use a temporary folder.
 var download_dir := "user://updates"
 ## Defaults to the `Platform` autoload; tests inject their own.
 var platform: PlatformService
@@ -49,7 +50,11 @@ func _init() -> void:
 func _ready() -> void:
 	if platform == null:
 		platform = get_node_or_null(^"/root/Platform") as PlatformService
-	clear_downloads()
+
+
+## How the running version is shown to the player: "v0.2.0 (7)", without a build number "v0.2.0".
+static func version_text(version: String, build: int) -> String:
+	return "v%s (%d)" % [version, build] if build > 0 else "v%s" % version
 
 
 ## Whether this build can update itself: published by CI and running on Android.
@@ -91,15 +96,20 @@ func apply_manifest_response(result: int, response_code: int, body: PackedByteAr
 		_fail("UPDATE_ERROR_INVALID")
 		return
 	manifest = parsed
-	_set_state(State.AVAILABLE if parsed.build > current_build else State.UP_TO_DATE)
+	var is_newer := parsed.build > current_build
+	clear_downloads(_file_name() if is_newer else "")
+	_set_state(State.AVAILABLE if is_newer else State.UP_TO_DATE)
 
 
-## Downloads the APK of an available update.
+## Downloads the APK of an available update, or takes the one that an earlier start downloaded.
 func download() -> void:
 	if state != State.AVAILABLE:
 		return
 	DirAccess.make_dir_recursive_absolute(download_dir)
-	apk_path = download_dir.path_join("update-%d.apk" % manifest.build)
+	apk_path = download_dir.path_join(_file_name())
+	if FileAccess.file_exists(apk_path) and FileAccess.get_size(apk_path) == manifest.size:
+		apply_download_result(HTTPRequest.RESULT_SUCCESS, 200)
+		return
 	_set_state(State.DOWNLOADING)
 	_request = _new_request(DOWNLOAD_TIMEOUT_SEC)
 	_request.download_file = apk_path
@@ -149,14 +159,18 @@ func install() -> Error:
 	return err
 
 
-## Deletes downloaded APKs (after an update, or ones left over from an interrupted download).
-func clear_downloads() -> void:
+## Deletes downloaded APKs (installed or outdated ones), except for the file [param keep].
+func clear_downloads(keep := "") -> void:
 	var dir := DirAccess.open(download_dir)
 	if dir == null:
 		return
 	for file_name in dir.get_files():
-		if file_name.get_extension() == "apk":
+		if file_name.get_extension() == "apk" and file_name != keep:
 			dir.remove(file_name)
+
+
+func _file_name() -> String:
+	return "update-%d.apk" % manifest.build
 
 
 func _new_request(timeout_sec: float) -> HTTPRequest:

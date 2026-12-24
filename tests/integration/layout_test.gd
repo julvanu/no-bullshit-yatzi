@@ -92,3 +92,25 @@ func test_the_cheer_leaves_the_dice_in_sight() -> void:
 	game.hud.shout("Yatzi!")
 	assert_bool(game.hud.shout_rect().has_area()).is_true()
 	assert_bool(game.hud.shout_rect().intersects(game.stage.table_rect())).is_false()
+
+
+## Android shows and hides its bars: the window grows, the free space stays where it is.
+func test_the_table_stays_free_when_the_screen_changes() -> void:
+	var game := await _game_on(Vector2i(1080, 2280), Vector2.ZERO)
+	var viewport := game.get_parent() as SubViewport
+	for change: Array in [[2400, 0], [2560, 160], [2400, 0], [1920, 0]]:
+		var height: int = change[0]
+		var bottom: int = change[1]
+		viewport.size = Vector2i(1080, height)
+		var all := Rect2(0, 0, 1080, height)
+		game.hud.apply_insets(all, all.grow_individual(0, 0, 0, -bottom))
+		await _frames(3)
+		var table := game.stage.table_rect()
+		var space := game.hud.tray_space()
+		(
+			assert_bool(space.grow(1.0).encloses(table))
+			. override_failure_message(
+				"%s: the table %s leaves its space %s" % [change, table, space]
+			)
+			. is_true()
+		)
