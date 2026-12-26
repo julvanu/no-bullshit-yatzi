@@ -11,6 +11,7 @@ Usage: tools/art/make_dice.py [skin ...]
 import sys
 from pathlib import Path
 
+import hippo
 import numpy as np
 from noise import fbm, mix, normal_map, ramp, rgb, smooth, value_noise, voronoi
 from PIL import Image
@@ -241,7 +242,29 @@ def meteorite(n, p):
     return Face(alb, height + dimple(d, r), 0.30 + 0.2 * (1 - c), 0.85 * (1 - rim), lava * m[..., None])
 
 
-SKINS = {f.__name__: f for f in (porcelain, terrazzo, kintsugi, delft, memphis, amber, halftone, meteorite)}
+def hippo_herd(n, p):
+    """Every pip is a hippo; the one shows its whole face."""
+    base = mix(rgb("#eef8ee"), rgb("#cfeee4"), fbm(*[a * 1.5 for a in p], seed=101) * 0.5 + 0.5)
+    ripple = abs(np.sin(9 * p[1] + 1.2 * np.sin(3 * p[0]) + 1.2 * np.sin(3 * p[2] + 1)))
+    size = 0.66 if n == 1 else 0.245
+    d, bu, bv = pip_field(n, size * 1.12)
+    base = mix(base, rgb("#a5ddd2"), smooth(0.12, 0.04, ripple) * smooth(0.0, 0.12, d))
+    skin = "#8d7aa0" if n == 1 else "#4a3766"
+    colors = {
+        "skin": rgb(skin), "ear": rgb("#f0a3ae"), "muzzle": rgb("#cfa9c0" if n == 1 else "#e59fb4"),
+        "blush": rgb("#f08fa0"), "tooth": rgb("#fffaf0"), "eye": rgb("#ffffff"), "glint": rgb("#ffffff"),
+        "dark": rgb("#2c1f3a" if n == 1 else "#2a1c3c"),
+    }
+    layers = hippo.face(bu / size, bv / size + 0.04, AA / size, simple=n > 1)
+    if n > 1:
+        # Light eyes on the dark heads.
+        eyes = layers["dark"] * (bv > 0.05 * size)
+        layers["dark"], layers["eye"] = layers["dark"] - eyes, eyes
+    height = 0.030 * layers["skin"] + 0.018 * layers["muzzle"]
+    return Face(hippo.paint(base, layers, colors), height, 0.16)
+
+
+SKINS = {f.__name__: f for f in (porcelain, terrazzo, kintsugi, delft, memphis, amber, halftone, meteorite, hippo_herd)}
 
 
 def save(name, faces, pick):

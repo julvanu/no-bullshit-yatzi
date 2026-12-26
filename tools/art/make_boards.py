@@ -10,6 +10,7 @@ Usage: tools/art/make_boards.py [board ...]
 import sys
 from pathlib import Path
 
+import hippo
 import numpy as np
 from noise import fbm, mix, normal_map, ramp, rgb, smooth, value_noise, voronoi
 from PIL import Image
@@ -178,7 +179,51 @@ def sunburst():
     return out, height * (1 - disc) + hs * disc - 0.015 * glue
 
 
-BOARDS = {f.__name__: f for f in (walnut, birch, herringbone, yakisugi, cubes, sunburst)}
+KOTO_MAUVE = ["#5d5068", "#7a6b86", "#9485a0", "#ab9db5", "#c0b4c8"]
+KOTO_PALE = ["#8f8199", "#a89bb0", "#bcb0c3", "#cdc3d3", "#dcd5e0"]
+KOTO_PLUM = ["#372b42", "#4a3b58", "#5c4b6b", "#6d5b7c", "#7f6c8d"]
+KOTO_ROSE = ["#a5707c", "#bd8790", "#d09ea4", "#ddb2b5", "#e8c5c6"]
+KOTO_TEAL = ["#123f42", "#1d5a5b", "#2b7472", "#3f8d88", "#58a39c"]
+
+
+def hippo_inlay():
+    """A hippo and its calf at the river, inlaid in dyed veneers; five more look out of the dice
+    rest, one for each die."""
+    color, height = wood(X, Y + 0.7, WALNUT, seed=11, ring=2.6, offset=0.9)
+    aa = 0.016
+    veneers = {
+        name: wood(X * np.cos(t) + Y * np.sin(t), Y * np.cos(t) - X * np.sin(t) + 0.4 * i, colors, seed=80 + i, ring=2.4, offset=1.7, pores=0.3)
+        for i, (name, colors, t) in enumerate((
+            ("skin", KOTO_MAUVE, 0.10), ("far", KOTO_PLUM, -0.2), ("shade", KOTO_PLUM, 0.3), ("belly", KOTO_PALE, 0.25),
+            ("muzzle", KOTO_ROSE, 0.4), ("ear", KOTO_ROSE, 1.0), ("tooth", BIRCH, 0.0), ("eye", BIRCH, 0.5),
+            ("glint", BIRCH, 0.0), ("dark", EBONY, 0.0), ("sun", MAPLE, 0.6), ("water", KOTO_TEAL, 0.05), ("foam", BIRCH, 0.0),
+        ))
+    }
+
+    def lay(name, mask, at=np.s_[:, :]):
+        """Lets a piece of veneer into the board, with a thin dark glue line around it."""
+        c, h = veneers[name]
+        color[at] += (c[at] - color[at]) * mask[..., None]
+        glue = np.clip(4 * mask * (1 - mask), 0, 1)
+        color[at] = mix(color[at], rgb("#1c0f08"), glue * 0.55)
+        height[at] += (h[at] - height[at]) * mask - 0.010 * glue
+
+    lay("sun", smooth(aa, -aa, np.hypot(X - 2.75, Y + 3.35) - 0.62))
+    for i in range(3):
+        bank = Y - (-0.16 + 0.52 * i) - 0.13 * abs(np.sin(X * 1.9 + i * 1.1)) ** 0.8
+        lay("foam", smooth(aa, -aa, abs(bank + 0.03) - 0.035))
+        lay("water", smooth(aa, -aa, abs(bank - 0.17) - 0.165))
+    animals = [(hippo.side, -0.75, -1.80, 2.45), (hippo.side, 2.75, -0.92, 1.05)]
+    animals += [(hippo.face, (i - 2) * 1.78, 3.90, 0.62) for i in range(5)]
+    for draw, cx, cy, size in animals:
+        at = hippo.window(AXIS, AXIS, cx, cy, size)
+        for name, mask in draw((X[at] - cx) / size, (cy - Y[at]) / size, aa / size).items():
+            if name != "blush":
+                lay(name, mask, at)
+    return color, height
+
+
+BOARDS = {f.__name__: f for f in (walnut, birch, herringbone, yakisugi, cubes, sunburst, hippo_inlay)}
 
 
 def main():

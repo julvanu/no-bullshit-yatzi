@@ -87,6 +87,25 @@ func test_no_guide_card_covers_the_dice(
 	assert_bool(game.guides.is_showing()).is_false()
 
 
+## The cup hides nothing the player needs: the dice put aside stay in sight.
+func test_the_cup_leaves_the_held_dice_in_sight(
+	screen: Vector2i, _test_parameters := [[Vector2i(1080, 1920)], [Vector2i(1080, 2400)]]
+) -> void:
+	var game := await _game_on(screen, Vector2(60, 60))
+	game.stage.show_values(PackedInt32Array([6, 6, 1, 2, 3]), [true, false, true, false, true])
+	game.stage.shake([1, 3])
+	var seen := 0
+	for i in 150:
+		if i == 90:
+			game.stage.let_go()
+		await get_tree().physics_frame
+		var cup := game.stage.cup_rect()
+		seen += int(cup.has_area())
+		for index: int in [0, 2, 4]:
+			assert_bool(cup.intersects(game.stage.die_rect(index))).is_false()
+	assert_int(seen).is_greater(90)
+
+
 func test_the_cheer_leaves_the_dice_in_sight() -> void:
 	var game := await _game_on(Vector2i(1080, 1920), Vector2.ZERO)
 	game.hud.shout("Yatzi!")

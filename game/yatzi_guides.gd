@@ -4,6 +4,8 @@ extends RefCounted
 
 ## First game: roll, hold, enter.
 const BASICS := &"basics"
+## The dice cup, for players who learned the game before there was one.
+const CUP := &"cup"
 ## First visit to the collection.
 const COLLECTION := &"collection"
 ## The first downloaded update.
@@ -16,6 +18,10 @@ static func basics(game: YatziGame) -> Array[GuideStep]:
 		GuideStep.make("GUIDE_HOLD", game.tray_rect).task(game.die_tapped).at_bottom(),
 		GuideStep.make("GUIDE_ENTER", game.score_rect).at_bottom(),
 	]
+
+
+static func cup(game: YatziGame) -> Array[GuideStep]:
+	return [GuideStep.make("GUIDE_CUP", game.hud.roll_button).task(game.throw_ended)]
 
 
 static func collection(tiles: Control) -> Array[GuideStep]:

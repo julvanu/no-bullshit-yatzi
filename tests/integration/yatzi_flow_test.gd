@@ -32,7 +32,8 @@ func before_test() -> void:
 	_settings.apply_to_engine = false
 	add_child(_settings)
 	_settings.set_value(
-		SettingsService.GUIDES_SEEN, PackedStringArray([YatziGuides.BASICS, YatziGuides.COLLECTION])
+		SettingsService.GUIDES_SEEN,
+		PackedStringArray([YatziGuides.BASICS, YatziGuides.CUP, YatziGuides.COLLECTION])
 	)
 
 
@@ -81,6 +82,56 @@ func test_a_round() -> void:
 	assert_int(game.current.round_number()).is_equal(2)
 	assert_int(sheet.field(C.CHANCE).look()).is_equal(ScoreField.Look.FILLED)
 	assert_bool(game.hud.enter_button.visible).is_false()
+
+
+## A finger on "Roll" shakes the cup, lifting it throws.
+func test_holding_the_button_shakes_and_letting_go_throws() -> void:
+	var game := _game()
+	var button := game.hud.roll_button
+	button.button_down.emit()
+	await await_millis(500)
+	assert_bool(game.stage.is_shaking()).is_true()
+	assert_bool(game.current.is_rolling).is_true()
+	assert_int(game.current.rolls_left()).is_equal(2)
+	# A disabled button would not notice the finger leaving.
+	assert_bool(button.disabled).is_false()
+	button.button_up.emit()
+	assert_bool(button.disabled).is_true()
+	await game.throw_ended
+	assert_bool(game.stage.is_shaking()).is_false()
+	assert_int(game.current.rolls_left()).is_equal(2)
+	assert_array(game.current.dice).is_equal(game.stage.values())
+	assert_bool(button.disabled).is_false()
+
+
+## While the game is paused nobody notices the finger leaving the button.
+func test_pausing_lets_go_of_the_cup() -> void:
+	var game := _game()
+	game.hud.roll_button.button_down.emit()
+	await await_millis(100)
+	assert_bool(game.stage.is_shaking()).is_true()
+	game.pause()
+	await game.throw_ended
+	assert_bool(game.current.has_throw()).is_true()
+
+
+func test_the_menu_dice_shake_while_the_finger_is_down() -> void:
+	var menu: YatziMenu = auto_free(MenuScene.instantiate())
+	menu.save_game = _save_game
+	menu.settings = _settings
+	add_child(menu)
+	await await_millis(80)
+	var touch := InputEventScreenTouch.new()
+	touch.position = menu.stage.tray_rect().get_center()
+	touch.pressed = true
+	get_viewport().push_input(touch, true)
+	await await_millis(400)
+	assert_bool(menu.stage.is_shaking()).is_true()
+	touch = touch.duplicate()
+	touch.pressed = false
+	get_viewport().push_input(touch, true)
+	await menu.stage.settled
+	assert_bool(menu.stage.is_shaking()).is_false()
 
 
 func test_back_takes_the_choice_back_first() -> void:

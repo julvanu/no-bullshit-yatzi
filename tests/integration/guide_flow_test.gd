@@ -57,6 +57,21 @@ func test_the_first_start_explains_the_game_once() -> void:
 	assert_bool((_host().game as YatziGame).guides.is_showing()).is_true()
 
 
+## Who knows the game already learns about the cup, once; new players learn it with the basics.
+func test_the_cup_is_explained_to_players_who_know_the_game() -> void:
+	_settings.set_value(SettingsService.GUIDES_SEEN, PackedStringArray([YatziGuides.BASICS]))
+	var game := _host().game as YatziGame
+	assert_str(String(game.guides.current_id())).is_equal(String(YatziGuides.CUP))
+	game.guides.skip()
+	assert_bool((_host().game as YatziGame).guides.is_showing()).is_false()
+	_settings.set_value(SettingsService.GUIDES_SEEN, PackedStringArray())
+	var beginner := _host().game as YatziGame
+	assert_str(String(beginner.guides.current_id())).is_equal(String(YatziGuides.BASICS))
+	beginner.guides.skip()
+	assert_bool(beginner.guides.is_showing()).is_false()
+	assert_bool((_host().game as YatziGame).guides.is_showing()).is_false()
+
+
 func test_pausing_the_app_stops_a_guide_too() -> void:
 	var host := _host()
 	host.pause_game()

@@ -10,6 +10,8 @@ ART = Path(__file__).resolve().parents[2] / "assets/textures"
 OUT = ART / "thumbs"
 SIZE = 288
 CELL = 384
+# Where the picture of a board is cut out, if not in the middle.
+BOARD_CROPS = {"hippo_inlay": (240, 130, 880, 770)}
 
 
 def die(path):
@@ -66,8 +68,9 @@ def main():
     for path in sorted((ART / "dice").glob("*_albedo.png")):
         die(path).save(OUT / f"dice_{path.stem.removesuffix('_albedo')}.png")
     for path in sorted((ART / "boards").glob("*_albedo.jpg")):
-        image = Image.open(path).crop((320, 420, 960, 1060)).resize((SIZE, SIZE), Image.LANCZOS)
-        image.save(OUT / f"board_{path.stem.removesuffix('_albedo')}.png")
+        name = path.stem.removesuffix("_albedo")
+        crop = BOARD_CROPS.get(name, (320, 420, 960, 1060))
+        Image.open(path).crop(crop).resize((SIZE, SIZE), Image.LANCZOS).save(OUT / f"board_{name}.png")
     for path in sorted((ART / "tables").glob("*.jpg")):
         image = Image.open(path).crop((0, 300, 1200, 1500)).resize((SIZE, SIZE), Image.LANCZOS)
         image.save(OUT / f"table_{path.stem}.png")

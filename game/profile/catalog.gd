@@ -40,6 +40,7 @@ static func _dice() -> Array[Cosmetic]:
 	return [
 		Cosmetic.make(k, &"porcelain", "ITEM_PORCELAIN"),
 		Cosmetic.make(k, &"terrazzo", "ITEM_TERRAZZO", &"games", 1),
+		Cosmetic.make(k, &"hippo_herd", "ITEM_HIPPO_HERD", &"games", 2),
 		Cosmetic.make(k, &"memphis", "ITEM_MEMPHIS", &"full_houses", 3),
 		Cosmetic.make(k, &"kintsugi", "ITEM_KINTSUGI", &"yatzis", 1),
 		Cosmetic.make(k, &"halftone", "ITEM_HALFTONE", &"points", 1500),
@@ -54,6 +55,7 @@ static func _boards() -> Array[Cosmetic]:
 	return [
 		Cosmetic.make(k, &"walnut", "ITEM_WALNUT"),
 		Cosmetic.make(k, &"birch", "ITEM_BIRCH", &"games", 3),
+		Cosmetic.make(k, &"hippo_inlay", "ITEM_HIPPO_INLAY", &"games", 4),
 		Cosmetic.make(k, &"herringbone", "ITEM_HERRINGBONE", &"bonuses", 1),
 		Cosmetic.make(k, &"yakisugi", "ITEM_YAKISUGI", &"four_of_a_kinds", 5),
 		Cosmetic.make(k, &"cubes", "ITEM_CUBES", &"points", 5000),
@@ -66,6 +68,7 @@ static func _tables() -> Array[Cosmetic]:
 	var items: Array[Cosmetic] = [
 		Cosmetic.make(k, &"cutouts", "ITEM_CUTOUTS"),
 		Cosmetic.make(k, &"evening", "ITEM_EVENING", &"points", 500),
+		Cosmetic.make(k, &"hippo_river", "ITEM_HIPPO_RIVER", &"games", 5),
 		Cosmetic.make(k, &"suminagashi", "ITEM_SUMINAGASHI", &"small_straights", 5),
 		Cosmetic.make(k, &"marbled", "ITEM_MARBLED", &"best", 250),
 		Cosmetic.make(k, &"pebbles", "ITEM_PEBBLES", &"games", 10),
@@ -83,6 +86,12 @@ static func _tables() -> Array[Cosmetic]:
 			["1b1b52", "b3224c"],
 			["ffe35c", "1b1b52"],
 			["ffe35c", "ff5a4e", "27a6a4", "7a4fd0", "fff1dc"]
+		),
+		TablePalette.make(
+			["fdf6ec", "f8cdd8"],
+			["3a2a4d", "b02a5b"],
+			["5b4478", "fdf6ec"],
+			["f27fa3", "f7c948", "9c86b4", "7cc063", "fdf6ec"]
 		),
 		TablePalette.make(
 			["f7f6ef", "cfe0e4"],

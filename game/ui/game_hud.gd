@@ -3,7 +3,9 @@ extends SafeAreaContainer
 ## The controls of the game around the tray: total on top, score sheet and buttons below, and
 ## the result at the end. Only shows and reports; [YatziGame] decides.
 
-signal roll_pressed
+## A finger went down on "Roll", and left it again.
+signal shake_started
+signal shake_ended
 signal enter_pressed
 ## The free space that the tray fills has changed.
 signal tray_space_changed(rect: Rect2)
@@ -56,7 +58,8 @@ func _init() -> void:
 		_buttons.add_child(b)
 	enter_button.visible = false
 	enter_button.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	roll_button.pressed.connect(func() -> void: roll_pressed.emit())
+	roll_button.button_down.connect(func() -> void: shake_started.emit())
+	roll_button.button_up.connect(func() -> void: shake_ended.emit())
 	enter_button.pressed.connect(func() -> void: enter_pressed.emit())
 	_shout.visible = false
 	_shout.top_level = true
@@ -84,10 +87,11 @@ func dress(profile: Profile) -> void:
 	result.dress(profile)
 
 
-## [param chosen]: the chosen category, or -1.
-func show_state(game: YatziMatch, chosen: int, best: int) -> void:
+## [param chosen]: the chosen category, or -1. [param is_shaking]: the player holds "Roll" down.
+func show_state(game: YatziMatch, chosen: int, best: int, is_shaking := false) -> void:
 	sheet.show_state(game, chosen)
-	roll_button.disabled = not game.can_roll()
+	# A disabled button would not notice the finger leaving.
+	roll_button.disabled = not game.can_roll() and not is_shaking
 	roll_button.show_rolls(game.rolls_left())
 	roll_button.modulate.a = 1.0 if game.can_roll() or game.is_rolling else 0.72
 	enter_button.visible = chosen >= 0

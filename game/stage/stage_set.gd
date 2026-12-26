@@ -102,6 +102,14 @@ func rect_around(center: Vector3, size: Vector2) -> Rect2:
 	return rect
 
 
+## The part of the screen that these points take up.
+func rect_of(points: PackedVector3Array) -> Rect2:
+	var rect := Rect2(_camera.unproject_position(points[0]), Vector2.ZERO)
+	for point in points:
+		rect = rect.expand(_camera.unproject_position(point))
+	return rect
+
+
 ## The middle of the dice rest.
 static func rest_z() -> float:
 	return TRAY_SIZE.y * 0.5 + GAP + REST_SIZE.y * 0.5
