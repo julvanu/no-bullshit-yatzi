@@ -349,6 +349,13 @@ tools/new_game.py --name "X" --package com.me.x [--orientation landscape]   # te
   property is empty (the settings dropdowns showed no values and no choices). Use an untyped
   `Array` for list properties set in a `.tscn`; `tools/export_check.sh` catches it.
 
+- Android: `DisplayServer.virtual_keyboard_get_height()` keeps its last value when the keyboard
+  goes away without an animation (the game was opened from the launcher's search), and every
+  screen ended in the middle. `SafeAreaContainer` therefore makes room for the keyboard only while
+  a text field has the focus, and `PlatformService.compute_safe_rect` ignores a safe area that
+  takes more than a quarter of the screen. `tests/integration/full_screen_test.gd` checks every
+  screen; add new screens there.
+
 ## Git and development workflow
 
 Details: `docs/DEV_WORKFLOW.md`, decisions: `docs/adr/0002-feature-branches-and-pull-requests.md`,
