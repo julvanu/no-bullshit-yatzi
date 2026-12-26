@@ -10,6 +10,10 @@ extends Node
 ## Store, billing, game services, ads and analytics are not part of the template. Add them per
 ## game behind a small interface here (see docs/IMPLEMENTATION_PLAN.md, section 6).
 
+## The least share of the screen's width and height that the safe area leaves free. Bars and
+## notches never take more; a smaller safe area is a wrong report.
+const MIN_SAFE_SHARE := 0.75
+
 ## Defaults to the `Settings` autoload (vibration on/off); tests inject their own.
 var settings: SettingsService
 ## Defaults to the `EventBus` autoload; tests inject their own.
@@ -90,7 +94,9 @@ func install_apk(path: String) -> Error:
 
 
 ## Maps the display safe area (screen pixels) into viewport coordinates. Returns
-## [param visible_rect] when the safe area is unknown (desktop, headless).
+## [param visible_rect] when the safe area is unknown (desktop, headless). A width or height
+## below [constant MIN_SAFE_SHARE] is ignored: a screen that is covered by a bar at its edge is
+## better than one that is half empty.
 static func compute_safe_rect(
 	safe_area: Rect2i, window_size: Vector2i, visible_rect: Rect2
 ) -> Rect2:
@@ -100,7 +106,14 @@ static func compute_safe_rect(
 	var rect := Rect2(
 		visible_rect.position + Vector2(safe_area.position) * scale, Vector2(safe_area.size) * scale
 	)
-	return rect.intersection(visible_rect)
+	rect = rect.intersection(visible_rect)
+	if rect.size.x < visible_rect.size.x * MIN_SAFE_SHARE:
+		rect.position.x = visible_rect.position.x
+		rect.size.x = visible_rect.size.x
+	if rect.size.y < visible_rect.size.y * MIN_SAFE_SHARE:
+		rect.position.y = visible_rect.position.y
+		rect.size.y = visible_rect.size.y
+	return rect
 
 
 ## Maps the on-screen keyboard's height (screen pixels, from

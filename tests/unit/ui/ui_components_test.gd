@@ -167,3 +167,27 @@ func test_safe_area_follows_bars_that_appear_without_a_resize() -> void:
 	assert_int(container.get_theme_constant(&"margin_bottom")).is_equal(0)
 	container.follow_safe_area(Rect2i(0, 0, 100, 180), Vector2i(100, 200))
 	assert_int(container.get_theme_constant(&"margin_bottom")).is_equal(ceili(height * 0.1))
+
+
+func test_only_a_focused_text_field_makes_room_for_the_keyboard() -> void:
+	var container: SafeAreaContainer = auto_free(SafeAreaContainer.new())
+	container.margin = 0
+	add_child(container)
+	var button := Button.new()
+	var field := LineEdit.new()
+	for control: Control in [button, field]:
+		container.add_child(control)
+	var window := Vector2i(100, 200)
+	var height := container.get_viewport().get_visible_rect().size.y
+	container.follow_keyboard(80, window)
+	assert_int(container.get_theme_constant(&"margin_bottom")).is_equal(0)
+	button.grab_focus()
+	container.follow_keyboard(80, window)
+	assert_int(container.get_theme_constant(&"margin_bottom")).is_equal(0)
+	field.grab_focus()
+	container.follow_keyboard(80, window)
+	assert_int(container.get_theme_constant(&"margin_bottom")).is_equal(ceili(height * 0.4))
+	# The field is left, but Godot still reports the old height.
+	field.release_focus()
+	container.follow_keyboard(80, window)
+	assert_int(container.get_theme_constant(&"margin_bottom")).is_equal(0)

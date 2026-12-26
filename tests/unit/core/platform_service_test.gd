@@ -16,6 +16,17 @@ func test_safe_rect_maps_screen_pixels_to_viewport() -> void:
 	assert_that(rect).is_equal(Rect2(0, 100, 1080, 2300))
 
 
+func test_safe_rect_ignores_an_area_that_loses_a_large_part_of_the_screen() -> void:
+	var visible := Rect2(0, 0, 1080, 2400)
+	var window := Vector2i(540, 1200)
+	# No bar or notch is that large: the height is wrong, the width still counts.
+	var rect := PlatformService.compute_safe_rect(Rect2i(20, 0, 520, 600), window, visible)
+	assert_that(rect).is_equal(Rect2(40, 0, 1040, 2400))
+	# Lies completely outside of the window.
+	rect = PlatformService.compute_safe_rect(Rect2i(0, 1300, 540, 1200), window, visible)
+	assert_that(rect).is_equal(visible)
+
+
 func test_keyboard_top_is_viewport_bottom_without_keyboard() -> void:
 	var visible := Rect2(0, 0, 1080, 1920)
 	var top := PlatformService.compute_keyboard_top(0, Vector2i(1080, 1920), visible)

@@ -54,7 +54,9 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	if _poll_keyboard:
-		_poll()
+		follow_keyboard(
+			DisplayServer.virtual_keyboard_get_height(), DisplayServer.window_get_size()
+		)
 		if Engine.get_process_frames() % SAFE_AREA_FRAMES == 0:
 			follow_safe_area(DisplayServer.get_display_safe_area(), DisplayServer.window_get_size())
 	if _reveal_step > 0:
@@ -96,6 +98,24 @@ func follow_safe_area(safe_area: Rect2i, window: Vector2i) -> void:
 	apply_insets(visible_rect, PlatformService.compute_safe_rect(safe_area, window, visible_rect))
 
 
+## Makes room for an on-screen keyboard of [param height] in a [param window] (screen pixels), if
+## the height or the focus is not what it was.
+## [br]Only counts while a text field has the focus: Godot keeps the last height when Android
+## closes the keyboard without an animation (the game was opened from the launcher's search, for
+## example), and every screen would end in the middle.
+func follow_keyboard(height: int, window: Vector2i) -> void:
+	var focus := get_viewport().gui_get_focus_owner()
+	if not _is_text_field(focus):
+		height = 0
+	if height == _keyboard_height and focus == _keyboard_focus:
+		return
+	_keyboard_height = height
+	_keyboard_focus = focus
+	var visible_rect := get_viewport().get_visible_rect()
+	var top := PlatformService.compute_keyboard_top(height, window, visible_rect)
+	avoid_keyboard(top, visible_rect.end.y)
+
+
 ## Keeps the focused control inside this container out from under a keyboard that starts at
 ## [param keyboard_top] (viewport coordinates; [param bottom] is the viewport's bottom edge, so
 ## [code]keyboard_top == bottom[/code] means the keyboard is closed). Takes effect over the next
@@ -121,21 +141,6 @@ static func keyboard_pan(field: Rect2, keyboard_top: float, bottom: float) -> fl
 	return clampf(pan, 0.0, maxf(bottom - keyboard_top, 0.0))
 
 
-## Follows the real on-screen keyboard (and focus changes while it is open).
-func _poll() -> void:
-	var height := DisplayServer.virtual_keyboard_get_height()
-	var focus := get_viewport().gui_get_focus_owner()
-	if height == _keyboard_height and focus == _keyboard_focus:
-		return
-	_keyboard_height = height
-	_keyboard_focus = focus
-	var visible_rect := get_viewport().get_visible_rect()
-	var top := PlatformService.compute_keyboard_top(
-		height, DisplayServer.window_get_size(), visible_rect
-	)
-	avoid_keyboard(top, visible_rect.end.y)
-
-
 ## One step per frame, so the layout can settle in between: scroll the focused control into
 ## view, then lift the content if the control is still under the keyboard.
 func _reveal() -> void:
@@ -158,9 +163,13 @@ func _reveal() -> void:
 
 
 func _on_focus_changed(control: Control) -> void:
-	if (control is LineEdit or control is TextEdit) and is_ancestor_of(control):
+	if _is_text_field(control) and is_ancestor_of(control):
 		_reveal_step = 2
 		set_process(true)
+
+
+func _is_text_field(control: Control) -> bool:
+	return control is LineEdit or control is TextEdit
 
 
 func _scroll_around(control: Control) -> ScrollContainer:
