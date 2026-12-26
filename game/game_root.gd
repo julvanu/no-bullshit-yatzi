@@ -23,6 +23,8 @@ var hud := GameHud.new()
 
 ## The chosen category, or -1. The first tap chooses, "Enter" (or a second tap) writes.
 var _chosen := -1
+## The player holds the dice cup.
+var _is_shaking := false
 var _sounds: StageSounds
 
 
@@ -38,7 +40,8 @@ func _ready() -> void:
 	layer.add_child(hud)
 	stage.settled.connect(_on_settled)
 	hud.tray_space_changed.connect(stage.fit)
-	hud.roll_pressed.connect(roll)
+	hud.shake_started.connect(shake)
+	hud.shake_ended.connect(let_go)
 	hud.enter_pressed.connect(enter)
 	hud.sheet.field_tapped.connect(tap_field)
 	hud.result.again_pressed.connect(play_again)
@@ -72,7 +75,7 @@ func start(params: Dictionary) -> void:
 	if current.is_rolling:
 		# The app was closed while the dice were in the air: throw them again.
 		stage.throw(current.free_dice())
-	guides.offer(YatziGuides.BASICS, YatziGuides.basics(self), self)
+	_offer_guides()
 
 
 func set_admin_mode(enabled: bool) -> void:
@@ -108,13 +111,35 @@ func dress() -> void:
 		YatziUi.dress_button(pause_button, palette.paper, palette.ink, 23)
 
 
+## A whole throw at once, as a short tap does it.
 func roll() -> void:
+	shake()
+	let_go()
+
+
+## Takes the roll: the dice go into the cup and are shaken until [method let_go].
+func shake() -> void:
 	if not current.can_roll():
 		return
 	_chosen = -1
+	_is_shaking = true
 	current.begin_roll()
-	stage.throw(current.free_dice())
+	stage.shake(current.free_dice())
 	_refresh()
+
+
+## Throws what is in the cup.
+func let_go() -> void:
+	if not _is_shaking:
+		return
+	_is_shaking = false
+	stage.let_go()
+	_refresh()
+
+
+## While the game is paused nobody would notice the finger leaving the button.
+func pause() -> void:
+	let_go()
 
 
 ## Puts a die aside, or takes it back.
@@ -180,13 +205,21 @@ func chosen() -> int:
 	return _chosen
 
 
+func _offer_guides() -> void:
+	if guides.offer(YatziGuides.BASICS, YatziGuides.basics(self), self):
+		# The basics explain the cup too.
+		guides.book.mark_seen(YatziGuides.CUP)
+	else:
+		guides.offer(YatziGuides.CUP, YatziGuides.cup(self), self)
+
+
 func _choose(category: int) -> void:
 	_chosen = category
 	_refresh()
 
 
 func _refresh() -> void:
-	hud.show_state(current, _chosen, profile.stat(&"best"))
+	hud.show_state(current, _chosen, profile.stat(&"best"), _is_shaking)
 
 
 func _on_settled(values: PackedInt32Array) -> void:

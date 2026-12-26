@@ -46,6 +46,19 @@ func test_ids_are_unique_and_every_skin_has_its_files() -> void:
 			)
 
 
+## For a player who loves hippos: one of each kind, all of them soon to be had.
+func test_there_are_hippos_of_every_kind() -> void:
+	var profile := Profile.new()
+	for i in 5:
+		profile.record(_finished([1, 2, 2, 4, 6]))
+	for kind: Cosmetic.Kind in Cosmetic.Kind.values():
+		var hippos := Catalog.of_kind(kind).filter(
+			func(item: Cosmetic) -> bool: return String(item.id).begins_with("hippo")
+		)
+		assert_array(hippos).has_size(1)
+		assert_bool(profile.is_unlocked(hippos[0] as Cosmetic)).is_true()
+
+
 func test_the_first_game_unlocks_something() -> void:
 	var profile := Profile.new()
 	assert_array(profile.record(_finished([1, 2, 2, 4, 6]))).is_not_empty()

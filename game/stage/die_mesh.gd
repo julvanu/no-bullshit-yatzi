@@ -8,6 +8,16 @@ const SIZE := 1.5
 ## Radius of the rounded edges, as a part of half the edge length.
 const ROUNDING := 0.26
 const _ARC_STEPS := 5
+## Directions in which the physics shape touches a rounded corner.
+const _ROUND: Array[Vector3] = [
+	Vector3(1, 0, 0),
+	Vector3(0, 1, 0),
+	Vector3(0, 0, 1),
+	Vector3(1, 1, 0),
+	Vector3(1, 0, 1),
+	Vector3(0, 1, 1),
+	Vector3(1, 1, 1),
+]
 
 ## Per value: normal, right and up axis of its face. The same table as in make_dice.py.
 const FACES: Dictionary[int, Array] = {
@@ -29,18 +39,19 @@ static func mesh() -> ArrayMesh:
 	return _mesh
 
 
-## A cube with cut corners: it tumbles over its edges like a real, rounded die.
+## A cube with rounded edges like the mesh: it tumbles over them like a real die. Edges that are
+## simply cut off would be small flat sides on which a die sometimes stays.
 static func shape() -> ConvexPolygonShape3D:
 	if _shape == null:
-		var half := SIZE * 0.5
-		var cut := half * (1.0 - ROUNDING * 0.55)
+		var inner := 1.0 - ROUNDING
 		var points := PackedVector3Array()
 		for x: float in [-1.0, 1.0]:
 			for y: float in [-1.0, 1.0]:
 				for z: float in [-1.0, 1.0]:
-					points.append(Vector3(x * half, y * cut, z * cut))
-					points.append(Vector3(x * cut, y * half, z * cut))
-					points.append(Vector3(x * cut, y * cut, z * half))
+					var corner := Vector3(x, y, z)
+					for part: Vector3 in _ROUND:
+						var out := (corner * part).normalized() * ROUNDING
+						points.append((corner * inner + out) * SIZE * 0.5)
 		_shape = ConvexPolygonShape3D.new()
 		_shape.points = points
 	return _shape

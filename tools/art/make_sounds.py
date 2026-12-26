@@ -70,6 +70,10 @@ def main():
     save("unlock", sequence([a, 2 * d, (2 * e, a)], 0.12), 0.6)
     save("finish", sequence([(c, g), (d, a), (e, 2 * c)], 0.17), 0.65)
     save("write", pen([(0.0, 0.10), (0.13, 0.07), (0.23, 0.12)]), 0.4)
+    # New sounds go last: every one uses up random numbers.
+    for i in range(3):
+        k = rng.uniform(0.9, 1.12)
+        save(f"cup_{i + 1}", modes(0.12, [(165 * k, 1.0, 60), (390 * k, 0.8, 75), (820 * k, 0.4, 120), (2300 * k, 0.18, 220)], 0.35, 500), 0.6)
 
 
 if __name__ == "__main__":

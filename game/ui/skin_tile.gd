@@ -3,7 +3,7 @@ extends AppButton
 ## A skin as a swatch: dice stand free, boards and backgrounds are cut-out samples. Locked ones
 ## are only a silhouette in the dark with the progress towards them.
 
-const SIDE := 220.0
+const SIDE := 160.0
 
 var item: Cosmetic
 

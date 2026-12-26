@@ -4,7 +4,7 @@ extends RigidBody3D
 ## after a throw is its value.
 
 ## Hit something; [param speed] in units per second.
-signal hit(speed: float, other_die: bool)
+signal hit(speed: float, other: Node)
 
 const _MIN_HIT_SPEED := 1.2
 ## A die may hum on the floor: not more often than this.
@@ -22,8 +22,7 @@ func _init() -> void:
 	continuous_cd = true
 	contact_monitor = true
 	max_contacts_reported = 3
-	angular_damp = 0.6
-	linear_damp = 0.15
+	tire(false)
 	physics_material_override = PhysicsMaterial.new()
 	physics_material_override.friction = 0.55
 	physics_material_override.bounce = 0.34
@@ -53,13 +52,24 @@ func value() -> int:
 ## Lets go of the die. A completely random rotation makes every side equally likely.
 func throw(velocity: Vector3, spin: Vector3) -> void:
 	_stop_tween()
+	tire(false)
 	freeze = false
 	linear_velocity = velocity
 	angular_velocity = spin
 
 
+## A rolling die loses its swing; a tired one comes to rest soon.
+func tire(is_tired: bool) -> void:
+	angular_damp = 2.6 if is_tired else 0.6
+	linear_damp = 1.2 if is_tired else 0.15
+
+
 func is_resting() -> bool:
 	return linear_velocity.length_squared() < 0.02 and angular_velocity.length_squared() < 0.02
+
+
+func is_slow() -> bool:
+	return linear_velocity.length_squared() < 1.0 and angular_velocity.length_squared() < 1.0
 
 
 ## Stops the die exactly where it lies.
@@ -105,4 +115,4 @@ func _on_body_entered(other: Node) -> void:
 	if freeze or _speed < _MIN_HIT_SPEED or now - _last_hit < _HIT_PAUSE_MSEC:
 		return
 	_last_hit = now
-	hit.emit(_speed, other is Die)
+	hit.emit(_speed, other)

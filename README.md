@@ -5,7 +5,8 @@ a table worth looking at: real 3D dice on wooden boards, in front of cut paper b
 
 - 13 fields, three rolls, a bonus of 35 from 63 points in the upper half, solo against your record
 - Dice are thrown by real physics; no result is decided beforehand
-- 8 sets of dice, 6 boards and 6 backgrounds, unlocked just by playing
+- Hold "Roll" to shake the dice cup, let go to pour the dice out; a tap does both
+- 9 sets of dice, 7 boards and 7 backgrounds, unlocked just by playing
 - German and English
 
 Android game built with **Godot 4.8** from the Godot game template (package `com.julvanu.nobullshityatzi`).

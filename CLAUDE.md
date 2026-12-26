@@ -124,7 +124,8 @@ docs/            plan, ADRs, guides, dev workflow
   (`game/stage/`, `DiceStage`), the controls (`game/ui/`, `GameHud`) and the player's progress
   (`game/profile/`, `Profile`, SaveGame slot `profile`).
 - **The physics decide the throw.** `DiceStage` gives every die a uniformly random rotation and
-  reads the top face once it lies still. Never pick a value first and steer the die to it.
+  reads the top face once it lies still. `DiceCup` shakes them as real bodies (`stage.shake()`
+  until `let_go()`; `throw()` is both at once). Never pick a value first and steer the die to it.
 - **Unlocks** come only from statistics (`Catalog`, `Cosmetic`): no currency, no shop, no ads.
   A new die, board or table is one entry in `Catalog`, its textures and two translation keys.
   A table also carries the palette of the whole UI (`TablePalette`).

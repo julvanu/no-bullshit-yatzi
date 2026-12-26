@@ -66,12 +66,19 @@ func on_back() -> void:
 		super()
 
 
+## Wherever the finger is by now: lifting it throws.
+func _input(event: InputEvent) -> void:
+	var touch := event as InputEventScreenTouch
+	if touch != null and not touch.pressed:
+		stage.let_go()
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	var touch := event as InputEventScreenTouch
 	if touch != null and touch.pressed and stage.tray_rect().has_point(touch.position):
 		get_viewport().set_input_as_handled()
 		if not stage.is_throwing():
-			stage.throw([0, 1, 2, 3, 4])
+			stage.shake([0, 1, 2, 3, 4])
 		return
 	super(event)
 

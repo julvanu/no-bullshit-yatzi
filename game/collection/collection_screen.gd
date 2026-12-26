@@ -3,7 +3,7 @@ extends ScreenBase
 ## All dice, boards and backgrounds. A tap shows the skin on the real table; if it is unlocked it
 ## is used from then on, otherwise the screen says what it takes.
 
-const _TILE_COLUMNS := 4
+const _TILE_COLUMNS := 5
 const _PANEL_HEIGHT := 0.42
 const _KINDS: Dictionary[Cosmetic.Kind, String] = {
 	Cosmetic.Kind.DICE: "COLLECTION_DICE",

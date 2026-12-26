@@ -121,7 +121,11 @@ ITEM_SUMINAGASHI,Ink on water,Tusche auf Wasser
 ITEM_MARBLED,Marbled paper,Marmorpapier
 ITEM_PEBBLES,Stone floor,Steinboden
 ITEM_LINOCUT,Linocut,Linolschnitt
-GUIDE_ROLL,Throw the dice. You have three rolls per round.,Wirf die Würfel. Du hast drei Würfe pro Runde.
+GUIDE_ROLL,Hold to shake the cup and let go to throw. You have three rolls per round.,"Halten schüttelt den Becher, Loslassen wirft. Du hast drei Würfe pro Runde."
+GUIDE_CUP,"New: hold to shake the dice cup, let go to throw. A short tap works too.","Neu: Halten schüttelt den Würfelbecher, Loslassen wirft. Kurz antippen geht auch."
 GUIDE_HOLD,Tap a die to set it aside. It stays there on the next roll.,"Tippe einen Würfel an, um ihn abzulegen. Er bleibt beim nächsten Wurf liegen."
 GUIDE_ENTER,The colored numbers show what your throw is worth. Choose a field and enter it.,"Die farbigen Zahlen zeigen, was dein Wurf wert ist. Wähle ein Feld und trag ihn ein."
 GUIDE_COLLECTION,Playing unlocks new pieces. Tap one to see it on the table.,"Durchs Spielen schaltest du neue Stücke frei. Tippe eins an, um es auf dem Tisch zu sehen."
+ITEM_HIPPO_HERD,Hippo herd,Nilpferdherde
+ITEM_HIPPO_INLAY,Hippo marquetry,Nilpferd-Intarsie
+ITEM_HIPPO_RIVER,Hippo river,Nilpferdfluss

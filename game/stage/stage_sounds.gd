@@ -15,6 +15,13 @@ const _CLACK: Array[AudioStream] = [
 	preload("res://assets/audio/sfx/clack_2.wav"),
 	preload("res://assets/audio/sfx/clack_3.wav"),
 ]
+const _CUP: Array[AudioStream] = [
+	preload("res://assets/audio/sfx/cup_1.wav"),
+	preload("res://assets/audio/sfx/cup_2.wav"),
+	preload("res://assets/audio/sfx/cup_3.wav"),
+]
+## In the cup the dice knock all the time: more than this is only noise.
+const _KNOCK_PAUSE_MSEC := 24
 const _VIBRATE_FROM := 0.45
 const _VIBRATE_PAUSE_MSEC := 70
 
@@ -23,6 +30,7 @@ var audio: AudioService
 var platform: PlatformService
 
 var _last_vibration := 0
+var _last_knock := 0
 
 
 func _init(stage: DiceStage) -> void:
@@ -46,14 +54,19 @@ func buzz(msec: int) -> void:
 		platform.vibrate(msec)
 
 
-func _on_knocked(strength: float, other_die: bool) -> void:
-	if audio != null:
-		var sounds := _CLACK if other_die else _WOOD
+func _on_knocked(strength: float, surface: DiceStage.Surface) -> void:
+	var now := Time.get_ticks_msec()
+	if audio != null and now - _last_knock >= _KNOCK_PAUSE_MSEC:
+		_last_knock = now
+		var sounds := _WOOD
+		if surface == DiceStage.Surface.DIE:
+			sounds = _CLACK
+		elif surface == DiceStage.Surface.CUP:
+			sounds = _CUP
 		var stream: AudioStream = sounds.pick_random()
 		audio.play_sfx(
 			stream, linear_to_db(clampf(strength * 1.2, 0.08, 1.0)), randf_range(0.93, 1.08)
 		)
-	var now := Time.get_ticks_msec()
 	if strength > _VIBRATE_FROM and now - _last_vibration > _VIBRATE_PAUSE_MSEC:
 		_last_vibration = now
 		buzz(int(10.0 + strength * 16.0))

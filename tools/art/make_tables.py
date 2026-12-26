@@ -10,6 +10,7 @@ Usage: tools/art/make_tables.py [table ...]
 import sys
 from pathlib import Path
 
+import hippo
 import numpy as np
 from noise import fbm, mix, ramp, rgb, smooth, value_noise, voronoi
 from PIL import Image, ImageDraw, ImageFilter, ImageOps
@@ -207,7 +208,85 @@ def linocut():
     return grain(c + (tint - c) * (specks * 0.35)[..., None], 0.04)
 
 
-TABLES = {f.__name__: f for f in (cutouts, marbled, suminagashi, evening, pebbles, linocut)}
+def hippo_river():
+    """Paper hippos bathing between water lilies."""
+    c = flat("#1f8f8d")
+    fibre = 1 + 0.06 * fbm(X * 3, Y * 7, octaves=4, seed=60)
+    # Sheets of blue-green paper, torn into waves.
+    waves = ["#1a7f86", "#239a94", "#1c878c", "#2ba79b", "#1f9090", "#187a84"]
+    for i in range(17):
+        line = -1.95 + i * 0.25 + 0.035 * np.sin(X * 7 + i * 2.3) + 0.02 * np.sin(X * 15 + i)
+        depth = Y - line
+        sheet = rgb(waves[i % len(waves)]) * np.roll(fibre, i * 131, axis=0)[..., None]
+        c = c * (1 - 0.22 * smooth(-0.035, 0.0, depth) * (depth < 0))[..., None]
+        c = c + (sheet - c) * smooth(-PX, PX, depth)[..., None]
+        c = mix(c, rgb("#8fdccb"), smooth(0.007, 0.004, abs(depth - 0.012)) * 0.7)
+
+    def drop(mask, at, strength=0.32, blur=8, dx=5, dy=8):
+        """The shadow of a loose piece of paper."""
+        image = Image.fromarray((np.clip(mask, 0, 1) * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(blur))
+        soft = np.pad(np.asarray(image, float) / 255, ((dy, 0), (dx, 0)), mode="edge")[: mask.shape[0], : mask.shape[1]]
+        c[at] *= (1 - strength * soft)[..., None]
+
+    def lay(mask, color, at, turn=0):
+        paper = rgb(color) * np.roll(fibre, turn * 97, axis=0)[at][..., None]
+        c[at] += (paper - c[at]) * mask[..., None]
+
+    def pad(cx, cy, r, turn, color, flower=False):
+        """A lily pad: a disc with a notch, veins and perhaps a flower."""
+        at = hippo.window(X[0], Y[:, 0], cx, cy, r)
+        x, y = X[at] - cx, Y[at] - cy
+        d, a = np.hypot(x, y), (np.arctan2(y, x) - turn + np.pi) % (2 * np.pi) - np.pi
+        mask = smooth(PX, -PX, d - r) * smooth(-PX, PX, abs(a) * d - 0.24 * d)
+        drop(mask, at)
+        lay(mask, color, at)
+        vein = smooth(2 * PX, 0, abs(np.sin(a * 4.5)) * d / 4.5 - 0.002) * smooth(r * 0.95, r * 0.8, d)
+        c[at] = mix(c[at], rgb("#d6efa0"), vein * mask * 0.45)
+        if flower:
+            for ring, (count, size, shade) in enumerate(((9, 0.62, "#f27fa3"), (8, 0.46, "#f9b3c6"), (6, 0.30, "#fff0ee"))):
+                fx, fy = x + 0.1 * r, y + 0.1 * r
+                fd, fa = np.hypot(fx, fy), np.arctan2(fy, fx) + ring * 0.4
+                petal = size * r * (0.45 + 0.55 * abs(np.cos(fa * count / 2)) ** 0.7)
+                m = smooth(PX, -PX, fd - petal)
+                drop(m, at, 0.2, 4, 2, 4)
+                lay(m, shade, at, 1 + ring)
+            lay(smooth(PX, -PX, np.hypot(x + 0.1 * r, y + 0.1 * r) - 0.10 * r), "#f7c948", at)
+
+    def swim(cx, cy, size, turn, skin="#8d7aa0", back="#776489"):
+        at = hippo.window(X[0], Y[:, 0], cx, cy, size * 1.35)
+        x, y = (X[at] - cx) / size * turn, (cy - Y[at]) / size
+        # Rings in the water around it.
+        for k in (1.18, 1.42):
+            ring = abs(np.hypot((x - 0.18) / 1.12, (y + 0.02) / 0.24) - k) * 0.24
+            c[at] = mix(c[at], rgb("#b9ece0"), smooth(0.022, 0.012, ring) * (y < 0.06) * (0.8 if k < 1.3 else 0.45))
+        layers = hippo.bather(x, y, PX / size)
+        drop(np.maximum(layers["skin"], layers["far"]), at)
+        colors = {"far": back, "skin": skin, "ear": "#f2a0ad", "muzzle": "#cda8c0", "eye": "#ffffff", "dark": "#2c1f3a", "glint": "#ffffff"}
+        for i, (name, mask) in enumerate(layers.items()):
+            lay(mask, colors[name], at, i)
+
+    pad(-0.86, -1.86, 0.24, 0.6, "#5fae57", True)
+    pad(0.93, -1.40, 0.22, 2.4, "#7cc063")
+    pad(-0.95, -1.12, 0.20, -0.5, "#7cc063")
+    pad(0.90, -0.42, 0.25, 2.8, "#5fae57", True)
+    pad(-0.90, 0.02, 0.24, 0.3, "#5fae57", True)
+    pad(0.95, 0.62, 0.20, 3.4, "#7cc063")
+    pad(-0.92, 1.02, 0.19, -0.4, "#7cc063")
+    pad(0.86, 1.55, 0.25, 2.5, "#5fae57", True)
+    pad(-0.82, 1.90, 0.20, 0.9, "#7cc063")
+    swim(0.10, -1.70, 0.30, 1)
+    swim(-0.38, -1.22, 0.40, 1, "#8d7aa0")
+    swim(0.42, -0.86, 0.34, -1, "#a58aa6", "#8a6f8c")
+    swim(-0.42, -0.42, 0.44, 1, "#7f7298", "#695c82")
+    swim(0.40, 0.20, 0.46, -1, "#8d7aa0")
+    swim(-0.48, 0.66, 0.34, 1, "#a58aa6", "#8a6f8c")
+    swim(0.36, 1.08, 0.40, -1, "#7f7298", "#695c82")
+    swim(-0.40, 1.52, 0.42, 1)
+    swim(0.28, 1.90, 0.32, -1, "#a58aa6", "#8a6f8c")
+    return grain(c, 0.035)
+
+
+TABLES = {f.__name__: f for f in (cutouts, marbled, suminagashi, evening, pebbles, linocut, hippo_river)}
 
 
 def main():

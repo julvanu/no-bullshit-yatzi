@@ -1,20 +1,28 @@
 class_name DiceStage
 extends Node3D
-## The table: background, tray, dice rest and five dice, with light and camera. Throws are real
-## physics; nothing decides the result beforehand.
+## The table: background, tray, dice rest, dice cup and five dice, with light and camera. Throws
+## are real physics; nothing decides the result beforehand.
 ## [br]Screens put it behind their controls and call [method fit] with the part of the screen the
 ## tray should fill.
 
 ## All thrown dice lie still; the values of all five dice.
 signal settled(values: PackedInt32Array)
-## A die hit wood or another die; [param strength] 0 to 1.
-signal knocked(strength: float, other_die: bool)
+## A die hit something; [param strength] 0 to 1.
+signal knocked(strength: float, surface: Surface)
+
+enum Surface { WOOD, DIE, CUP }
 
 const DICE := 5
 ## Seconds after which a throw ends in any case.
 const TIMEOUT := 5.0
 const _DIE_Y := TrayMesh.FLOOR + DieMesh.SIZE * 0.5
 const _FLAT := 0.985
+## Seconds a die has to lie still to count.
+const _CALM := 0.08
+## Seconds in the air of a die that has to move away.
+const _JUMP := 0.24
+## Nobody wants to wait for dice: after this many seconds they lose their swing.
+const _TIRED_AFTER := 0.45
 
 ## Injected in tests to throw the same way again.
 var rng := RandomNumberGenerator.new()
@@ -22,9 +30,14 @@ var rng := RandomNumberGenerator.new()
 var _dice: Array[Die] = []
 var _thrown: Array[int] = []
 var _is_throwing := false
+## The dice have left the cup and nobody touches them.
+var _is_rolling_out := false
 var _throw_time := 0.0
-var _calm_time := 0.0
+## How long each die has been lying still.
+var _still := PackedFloat32Array([0.0, 0.0, 0.0, 0.0, 0.0])
+var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var _set := StageSet.new()
+var _cup := DiceCup.new()
 var _dice_material := ORMMaterial3D.new()
 ## Where each die lay before it went to the rest.
 var _lay_at: Array[Transform3D] = []
@@ -33,6 +46,8 @@ var _lay_at: Array[Transform3D] = []
 func _init() -> void:
 	rng.randomize()
 	add_child(_set)
+	add_child(_cup)
+	_cup.poured.connect(_on_poured)
 	_dice_material.normal_enabled = true
 	_dice_material.emission_operator = BaseMaterial3D.EMISSION_OP_ADD
 	_dice_material.emission = Color.BLACK
@@ -47,7 +62,7 @@ func _init() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if _is_throwing:
+	if _is_rolling_out:
 		_watch_throw(delta)
 
 
@@ -81,32 +96,42 @@ func fit(rect: Rect2) -> void:
 	_set.fit(rect)
 
 
-## Throws the dice with these indices; [signal settled] follows.
-func throw(indices: Array[int]) -> void:
+## Collects the dice with these indices in the cup and shakes them until [method let_go].
+func shake(indices: Array[int]) -> void:
 	_thrown = indices.duplicate()
-	_is_throwing = false
-	var places := range(_thrown.size())
-	for i in range(places.size() - 1, 0, -1):
-		var k := rng.randi_range(0, i)
-		var swap: int = places[i]
-		places[i] = places[k]
-		places[k] = swap
-	for i in _thrown.size():
-		var die := _dice[_thrown[i]]
-		var slot: int = places[i]
-		var x := (slot - (_thrown.size() - 1) * 0.5) * (DieMesh.SIZE + 0.15)
-		var hand := Vector3(
-			x,
-			4.2 + rng.randf_range(0.0, 1.2),
-			StageSet.TRAY_SIZE.y * 0.5 - TrayMesh.RIM - DieMesh.SIZE
-		)
-		# Gathered in the hand first, then let go with a completely random rotation.
-		die.hop(hand, Basis(_random_rotation()), 0.22, 0.8)
-	var tween := create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
-	tween.tween_interval(0.26)
-	tween.tween_callback(_let_go)
+	_is_throwing = true
+	_is_rolling_out = false
+	var dice: Array[Die] = []
+	for index in _thrown:
+		dice.append(_dice[index])
+	_cup.take(dice, rng)
 
 
+## Pours the dice out of the cup; [signal settled] follows.
+func let_go() -> void:
+	_cup.let_go()
+
+
+## One short shake and out.
+func throw(indices: Array[int]) -> void:
+	shake(indices)
+	let_go()
+
+
+func is_shaking() -> bool:
+	return _cup.is_shaking()
+
+
+func is_in_cup(index: int) -> bool:
+	return _cup.has_inside(_dice[index].position)
+
+
+## Where the cup is on the screen; empty while there is none.
+func cup_rect() -> Rect2:
+	return _set.rect_of(_cup.outline()) if _cup.visible else Rect2()
+
+
+## True from taking the dice until they lie still.
 func is_throwing() -> bool:
 	return _is_throwing
 
@@ -121,6 +146,9 @@ func values() -> PackedInt32Array:
 ## Lays the dice out without a throw (a loaded game, the menu). [param held]: which of them are
 ## in the rest; may be empty.
 func show_values(dice_values: PackedInt32Array, held: Array[bool]) -> void:
+	_cup.put_away()
+	_is_throwing = false
+	_is_rolling_out = false
 	var places: Array[Vector2] = [
 		Vector2(-2.9, -1.5),
 		Vector2(2.6, -1.7),
@@ -146,7 +174,7 @@ func set_held(index: int, is_held: bool) -> void:
 		_lay_at[index] = die.transform
 		die.hop(rest_place(index), DieMesh.basis_for(die.value()))
 	else:
-		die.hop(_free_spot(index), _lay_at[index].basis)
+		die.hop(_free_spot(index, _lay_at[index].origin), _lay_at[index].basis)
 
 
 ## The middle of a die's place in the rest.
@@ -194,35 +222,34 @@ func cheer(indices: Array[int]) -> void:
 		tween.tween_callback(func() -> void: die.hop(spot, turned, 0.42, 1.8))
 
 
-func _let_go() -> void:
-	_is_throwing = true
+func _on_poured() -> void:
+	_is_rolling_out = true
 	_throw_time = 0.0
-	_calm_time = 0.0
-	for index in _thrown:
-		var die := _dice[index]
-		var velocity := Vector3(
-			-die.position.x * rng.randf_range(0.2, 1.4) + rng.randf_range(-3.0, 3.0),
-			rng.randf_range(-5.0, 0.0),
-			rng.randf_range(-21.0, -13.0)
-		)
-		var spin := Vector3(
-			rng.randf_range(-24.0, -8.0), rng.randf_range(-9.0, 9.0), rng.randf_range(-14.0, 14.0)
-		)
-		die.throw(velocity, spin)
+	_still.fill(0.0)
 
 
 func _watch_throw(delta: float) -> void:
 	_throw_time += delta
 	var calm := true
+	if _throw_time >= _TIRED_AFTER and _throw_time - delta < _TIRED_AFTER:
+		for index in _thrown:
+			_dice[index].tire(true)
 	for index in _thrown:
-		calm = calm and _dice[index].is_resting()
-	_calm_time = _calm_time + delta if calm else 0.0
-	if _calm_time < 0.08 and _throw_time < TIMEOUT:
-		return
-	if _throw_time < TIMEOUT and _nudge_leaning():
-		_calm_time = 0.0
+		var die := _dice[index]
+		var is_leaning := _is_leaning(index)
+		# What leans creeps for a while before it stays: no need to wait for that.
+		var is_still := die.is_resting() or (is_leaning and die.is_slow())
+		_still[index] = _still[index] + delta if is_still else 0.0
+		if _still[index] < _CALM:
+			calm = false
+		elif is_leaning and _throw_time < TIMEOUT:
+			calm = false
+			_still[index] = 0.0
+			_push(index)
+	if not calm and _throw_time < TIMEOUT:
 		return
 	_is_throwing = false
+	_is_rolling_out = false
 	for index in _thrown:
 		var die := _dice[index]
 		die.settle()
@@ -231,32 +258,23 @@ func _watch_throw(delta: float) -> void:
 	settled.emit(values())
 
 
-## Dice that lean on something or lie on top of another get a push. True if there was one.
-func _nudge_leaning() -> bool:
-	var pushed := false
-	for index in _thrown:
-		var die := _dice[index]
-		if DieMesh.flatness(die.basis) < _FLAT or absf(die.position.y - _DIE_Y) > 0.12:
-			pushed = true
-			var inwards := Vector3(-die.position.x, 0.0, -die.position.z).limit_length(1.0)
-			die.apply_central_impulse(inwards * 4.0 + Vector3.UP * rng.randf_range(6.0, 9.0))
-			die.apply_torque_impulse(_random_rotation().get_euler() * 1.5)
-	return pushed
+func _is_leaning(index: int) -> bool:
+	var die := _dice[index]
+	return DieMesh.flatness(die.basis) < _FLAT or absf(die.position.y - _DIE_Y) > 0.12
 
 
-## Every rotation is equally likely (Shoemake).
-func _random_rotation() -> Quaternion:
-	var u := rng.randf()
-	var a := rng.randf() * TAU
-	var b := rng.randf() * TAU
-	var s := sqrt(1.0 - u)
-	var c := sqrt(u)
-	return Quaternion(s * sin(a), s * cos(a), c * sin(b), c * cos(b)).normalized()
+## A die that leans on something or lies on another jumps, spinning, to where there is room.
+func _push(index: int) -> void:
+	var die := _dice[index]
+	var wish := Vector3(die.position.x, _DIE_Y, die.position.z)
+	var way := (_free_spot(index, wish) - die.position) / _JUMP
+	way.y += 0.5 * _gravity * _JUMP
+	die.linear_velocity = way
+	die.angular_velocity = DiceCup.random_rotation(rng) * Vector3.UP * rng.randf_range(6.0, 12.0)
 
 
-## Where the die lay before, or the nearest place to it that is free now.
-func _free_spot(index: int) -> Vector3:
-	var wish := _lay_at[index].origin
+## [param wish], or the nearest place to it that is free.
+func _free_spot(index: int, wish: Vector3) -> Vector3:
 	var limit := StageSet.TRAY_SIZE * 0.5 - Vector2.ONE * (TrayMesh.RIM + DieMesh.SIZE * 0.75)
 	for ring in 12:
 		for step in 12:
@@ -276,7 +294,16 @@ func _is_free(at: Vector3, index: int) -> bool:
 	return true
 
 
-func _on_die_hit(speed: float, other_die: bool) -> void:
+func _on_die_hit(speed: float, other: Node) -> void:
 	var strength := clampf(speed / 20.0, 0.0, 1.0)
-	_set.shake(strength * 0.8)
-	knocked.emit(strength, other_die)
+	if _cup.is_busy():
+		# Dice and cup fly together: their speed says little about how hard they knock.
+		strength = rng.randf_range(0.25, 0.6)
+	else:
+		_set.shake(strength * 0.8)
+	var surface := Surface.WOOD
+	if other is Die:
+		surface = Surface.DIE
+	elif other is DiceCup:
+		surface = Surface.CUP
+	knocked.emit(strength, surface)

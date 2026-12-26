@@ -113,3 +113,29 @@ func test_the_pause_menu_stays_in_the_middle() -> void:
 			area.follow_keyboard(roundi(size.y * 0.42), size)
 		await _frames(40)
 		assert_that(scroll.get_global_rect()).is_equal(place)
+
+
+## Every shelf of the collection fits, and the table does not move from one to the next.
+func test_the_shelves_fit_and_keep_the_table_in_place() -> void:
+	for phone in PHONES:
+		var screen := (
+			await _open(load("res://game/collection/collection_screen.tscn") as PackedScene, phone)
+			as CollectionScreen
+		)
+		var tables: Array[Rect2] = []
+		for kind: Cosmetic.Kind in Cosmetic.Kind.values():
+			screen.open_kind(kind)
+			await _frames(3)
+			tables.append(screen._stage.table_rect())
+			for node in screen.find_children("*", "BaseButton", true, false):
+				var button := node as BaseButton
+				if button.is_visible_in_tree():
+					(
+						assert_bool(Rect2(Vector2.ZERO, phone).encloses(button.get_global_rect()))
+						. override_failure_message(
+							"%s, shelf %d: %s" % [phone, kind, button.get_global_rect()]
+						)
+						. is_true()
+					)
+		assert_vector(tables[1].size).is_equal_approx(tables[0].size, Vector2.ONE)
+		assert_vector(tables[2].size).is_equal_approx(tables[0].size, Vector2.ONE)
