@@ -32,7 +32,7 @@ var profile := Profile.new()
 var stage := DiceStage.new()
 var hud := GameHud.new()
 
-## The chosen category, or -1. The first tap chooses, "Enter" (or a second tap) writes.
+## The chosen category, or -1. A tap chooses, only the "Enter" button writes.
 var _chosen := -1
 ## The player holds the dice cup.
 var _is_shaking := false
@@ -176,13 +176,10 @@ func tap_die(index: int) -> void:
 	die_tapped.emit()
 
 
-## Chooses a field; a second tap on it writes the points.
+## Chooses a field. Tapping it again changes nothing: only [method enter] writes, so that a
+## double tap never costs a field.
 func tap_field(category: YatziRules.Category) -> void:
-	if not current.can_score(category):
-		return
-	if _chosen == category:
-		enter()
-	else:
+	if current.can_score(category):
 		_choose(category)
 
 
