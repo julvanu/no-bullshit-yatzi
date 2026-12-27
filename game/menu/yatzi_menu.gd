@@ -39,7 +39,9 @@ func _ready() -> void:
 	profile = Profile.load_from(save_game)
 	profile.admin_mode = settings != null and settings.is_admin_mode()
 	add_child(stage)
-	add_child(StageSounds.new(stage))
+	var sounds := StageSounds.new(stage)
+	sounds.settings = settings
+	add_child(sounds)
 	stage.apply(profile)
 	stage.show_values(PackedInt32Array([6, 1, 5, 3, 4]), [])
 	_stage_space.item_rect_changed.connect(_fit_stage)
@@ -59,6 +61,7 @@ func _ready() -> void:
 	_new_duel_button.pressed.connect(_ask_for_new_game.bind(_new_duel_button, for_two))
 	guides.book.settings = settings
 	add_child(guides)
+	guides.offer(YatziGuides.SOUNDS, YatziGuides.sounds(_settings_button))
 	if updates != null:
 		_update_button.pressed.connect(updates.install)
 		updates.ready_to_install_changed.connect(_show_update)

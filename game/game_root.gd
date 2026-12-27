@@ -8,10 +8,6 @@ extends GameRoot
 signal throw_ended
 signal die_tapped
 
-const _WRITE := preload("res://assets/audio/sfx/write.wav")
-const _YATZI := preload("res://assets/audio/sfx/yatzi.wav")
-const _UNLOCK := preload("res://assets/audio/sfx/unlock.wav")
-const _FINISH := preload("res://assets/audio/sfx/finish.wav")
 ## Parameter for [method start]: true throws the saved game away.
 const NEW_GAME := "new_game"
 ## Parameter for [method start]: true plays (or goes on with) the game for two on one phone.
@@ -51,6 +47,7 @@ func _ready() -> void:
 	profile = Profile.load_from(save_game)
 	add_child(stage)
 	_sounds = StageSounds.new(stage)
+	_sounds.settings = settings
 	add_child(_sounds)
 	var layer := CanvasLayer.new()
 	add_child(layer)
@@ -173,7 +170,7 @@ func tap_die(index: int) -> void:
 	if not current.toggle_hold(index):
 		return
 	stage.set_held(index, current.held[index])
-	_sounds.play(StageSounds.PLACE, -4.0)
+	_sounds.play(&"place", -4.0)
 	_sounds.buzz(10)
 	_refresh()
 	die_tapped.emit()
@@ -198,7 +195,7 @@ func enter() -> void:
 	if current.score(category) < 0:
 		return
 	hud.sheet.field(category).write()
-	_sounds.play(_WRITE)
+	_sounds.play(&"write")
 	_sounds.buzz(16)
 	_refresh()
 	if not is_duel:
@@ -293,7 +290,7 @@ func _on_settled(values: PackedInt32Array) -> void:
 	_refresh()
 	if YatziRules.score(YatziRules.Category.YATZI, values) > 0:
 		_celebrate("GAME_YATZI")
-		_sounds.play(_YATZI)
+		_sounds.play(&"yatzi")
 	throw_ended.emit()
 
 
@@ -332,4 +329,4 @@ func _finish() -> void:
 	hud.show_part(hud.result)
 	if sheets.size() > 1 or sheets[0].total() > old_best:
 		hud.celebrate(profile.palette().scraps)
-	_sounds.play(_FINISH if unlocked.is_empty() else _UNLOCK)
+	_sounds.play(&"finish" if unlocked.is_empty() else &"unlock")

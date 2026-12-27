@@ -1,4 +1,29 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://ui/components/settings/setting_option.gd" id="1_option"]
+[ext_resource type="Script" path="res://ui/components/settings/setting_slider.gd" id="2_slider"]
+
 [node name="SettingsRows" type="VBoxContainer"]
 theme_override_constants/separation = 40
+
+[node name="SoundSet" type="VBoxContainer" parent="."]
+layout_mode = 2
+script = ExtResource("1_option")
+key = &"game/sound_set"
+label_text = "SETTINGS_SOUND_SET"
+values = ["wood", "hippo", "glass", "arcade"]
+labels = ["SOUNDS_WOOD", "SOUNDS_HIPPO", "SOUNDS_GLASS", "SOUNDS_ARCADE"]
+
+[node name="MusicVolume" type="VBoxContainer" parent="."]
+layout_mode = 2
+script = ExtResource("2_slider")
+key = &"audio/music_volume"
+label_text = "SETTINGS_MUSIC_VOLUME"
+
+[node name="Music" type="VBoxContainer" parent="."]
+layout_mode = 2
+script = ExtResource("1_option")
+key = &"game/music"
+label_text = "SETTINGS_MUSIC"
+values = ["cafe", "hippo", "night", "arcade", "off"]
+labels = ["MUSIC_CAFE", "MUSIC_HIPPO", "MUSIC_NIGHT", "MUSIC_ARCADE", "MUSIC_OFF"]

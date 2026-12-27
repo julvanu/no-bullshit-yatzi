@@ -15,6 +15,7 @@ const BUS_SFX := &"SFX"
 const BUS_UI := &"UI"
 const SFX_POOL_SIZE := 12
 const DEFAULT_FADE_SEC := 0.6
+const _LAST_MIX_MSEC := 150
 
 const SETTING_TO_BUS: Dictionary[StringName, StringName] = {
 	SettingsService.MASTER_VOLUME: BUS_MASTER,
@@ -25,6 +26,8 @@ const SETTING_TO_BUS: Dictionary[StringName, StringName] = {
 
 ## Source of the bus volumes. Defaults to the `Settings` autoload; tests inject their own.
 var settings: SettingsService
+## What every [AppButton] without its own sound plays; a game may exchange it.
+var click_sound: AudioStream = preload("res://assets/audio/ui/click.wav")
 
 var _music_players: Array[AudioStreamPlayer] = []
 var _active_music := 0
@@ -49,6 +52,18 @@ func _ready() -> void:
 			set_bus_volume(SETTING_TO_BUS[key], settings.get_value(key) as float)
 
 
+## The app closes: the audio thread lets go of a stream only after its next mixes (some 25 ms
+## each), and what it still holds by then is reported as leaked.
+func _exit_tree() -> void:
+	# The players have left the tree before, so none of them is playing any more.
+	var had_music := false
+	for player in _music_players:
+		had_music = had_music or player.stream != null
+		player.stream = null
+	if had_music:
+		OS.delay_msec(_LAST_MIX_MSEC)
+
+
 ## Sets a bus volume from 0.0 (muted) to 1.0 (full).
 func set_bus_volume(bus: StringName, linear: float) -> void:
 	var index := AudioServer.get_bus_index(bus)
@@ -67,11 +82,13 @@ func get_bus_volume(bus: StringName) -> float:
 	return AudioServer.get_bus_volume_linear(index)
 
 
-## Plays [param stream] as music, crossfading from the current track. Does nothing if the same
+## Plays [param stream] as music, crossfading from the current track. Goes on with it if the same
 ## stream is already playing. Loop the stream via its import settings.
 func play_music(stream: AudioStream, fade_sec := DEFAULT_FADE_SEC) -> void:
 	var current := _music_players[_active_music]
 	if current.playing and current.stream == stream:
+		# It may be on its way out ([method stop_music]).
+		_fade(current, 1.0, _music_players[1 - _active_music], fade_sec)
 		return
 	_active_music = 1 - _active_music
 	var next := _music_players[_active_music]
@@ -111,6 +128,11 @@ func play_sfx(stream: AudioStream, volume_db := 0.0, pitch_scale := 1.0) -> Audi
 func play_ui(stream: AudioStream) -> void:
 	_ui_player.stream = stream
 	_ui_player.play()
+
+
+## Plays the click of a button ([member click_sound]).
+func play_click() -> void:
+	play_ui(click_sound)
 
 
 func _create_player(player_name: String, bus: StringName) -> AudioStreamPlayer:

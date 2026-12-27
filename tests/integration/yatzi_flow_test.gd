@@ -33,7 +33,9 @@ func before_test() -> void:
 	add_child(_settings)
 	_settings.set_value(
 		SettingsService.GUIDES_SEEN,
-		PackedStringArray([YatziGuides.BASICS, YatziGuides.CUP, YatziGuides.COLLECTION])
+		PackedStringArray(
+			[YatziGuides.BASICS, YatziGuides.CUP, YatziGuides.COLLECTION, YatziGuides.SOUNDS]
+		)
 	)
 
 

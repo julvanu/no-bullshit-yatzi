@@ -126,6 +126,14 @@ docs/            plan, ADRs, guides, dev workflow
 - **The physics decide the throw.** `DiceStage` gives every die a uniformly random rotation and
   reads the top face once it lies still. `DiceCup` shakes them as real bodies (`stage.shake()`
   until `let_go()`; `throw()` is both at once). Never pick a value first and steer the die to it.
+- **Two players** (`YatziDuel`: two `YatziMatch`, passed on after every round): started with the
+  parameter `YatziGame.TWO_PLAYERS`. `YatziGame.current` is always the sheet being filled in. The
+  game for two is saved under the key `duel` beside the values of the game of one player; neither
+  may cost the player the other one. Between turns `TurnPanel` replaces the sheet.
+- **Music and sounds** (`game/audio/`): `GameAudio` (created in `GameSetup.on_boot`, lives below
+  `Audio`) plays the theme of the setting `game/music`; `SoundSet` is the set of effects of the
+  setting `game/sound_set`. Every set has the same cues (`SoundSet.CUES`); play them with
+  `StageSounds.play(&"cue")`, never a file directly.
 - **Unlocks** come only from statistics (`Catalog`, `Cosmetic`): no currency, no shop, no ads.
   A new die, board or table is one entry in `Catalog`, its textures and two translation keys.
   A table also carries the palette of the whole UI (`TablePalette`).
@@ -148,7 +156,7 @@ docs/            plan, ADRs, guides, dev workflow
   must keep running (for example its own pause animations) `PROCESS_MODE_ALWAYS`.
 - Game input: use `_unhandled_input` (UI gets the event first). Touch arrives as
   `InputEventScreenTouch`/`InputEventScreenDrag`; on desktop the mouse is converted to touch.
-- `game/game_setup.gd` (`GameSetup.on_boot(settings, save_game, router)`) is the game's boot
+- `game/game_setup.gd` (`GameSetup.on_boot(settings, save_game, router, audio)`) is the game's boot
   hook: register settings, extra scene ids (`router.register`) and save migrations there.
 - More scenes inside the game (levels, result screen) can be swapped by the game itself or
   registered with the router and opened with `SceneRouter.go_to`.

@@ -11,6 +11,8 @@ const CUP := &"cup"
 const DUEL := &"duel"
 ## First visit to the collection.
 const COLLECTION := &"collection"
+## Where to choose music and sounds.
+const SOUNDS := &"sounds"
 ## The first downloaded update.
 const UPDATE := &"update"
 
@@ -36,6 +38,10 @@ static func duel(game: YatziGame) -> Array[GuideStep]:
 
 static func collection(tiles: Control) -> Array[GuideStep]:
 	return [GuideStep.make("GUIDE_COLLECTION", tiles)]
+
+
+static func sounds(settings_button: Control) -> Array[GuideStep]:
+	return [GuideStep.make("GUIDE_SOUNDS", settings_button)]
 
 
 static func update(button: Control) -> Array[GuideStep]:

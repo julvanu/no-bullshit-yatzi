@@ -6,7 +6,8 @@ extends Button
 
 const PRESS_SCALE := Vector2(0.96, 0.96)
 
-@export var click_sound: AudioStream = preload("res://assets/audio/ui/click.wav")
+## Its own sound instead of the click of the app ([member AudioService.click_sound]).
+@export var click_sound: AudioStream
 @export var haptic := true
 
 ## Injected in tests; otherwise the autoloads are used.
@@ -30,6 +31,8 @@ func _ready() -> void:
 func _on_pressed() -> void:
 	if audio != null and click_sound != null:
 		audio.play_ui(click_sound)
+	elif audio != null:
+		audio.play_click()
 	if haptic and platform != null:
 		platform.vibrate(12)
 

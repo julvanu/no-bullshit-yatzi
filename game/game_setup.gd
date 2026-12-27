@@ -11,6 +11,11 @@ extends RefCounted
 
 
 static func on_boot(
-	_settings: SettingsService, _save_game: SaveGameService, _router: SceneRouterService
+	settings: SettingsService,
+	_save_game: SaveGameService,
+	_router: SceneRouterService,
+	audio: AudioService
 ) -> void:
-	pass
+	settings.register(GameAudio.MUSIC, GameAudio.DEFAULT_THEME)
+	settings.register(SoundSet.SETTING, SoundSet.DEFAULT)
+	audio.add_child(GameAudio.new(audio, settings))
