@@ -129,3 +129,25 @@ GUIDE_COLLECTION,Playing unlocks new pieces. Tap one to see it on the table.,"Du
 ITEM_HIPPO_HERD,Hippo herd,Nilpferdherde
 ITEM_HIPPO_INLAY,Hippo marquetry,Nilpferd-Intarsie
 ITEM_HIPPO_RIVER,Hippo river,Nilpferdfluss
+MENU_TWO_PLAYERS,Two players,Zu zweit
+MENU_TWO_CONTINUE,Continue for two,Zu zweit weiter
+PLAYER,Player %d,Spieler %d
+TURN_PASS_ON,Pass the phone on to,Gib das Handy weiter an
+TURN_READY,My turn!,Ich bin dran!
+RESULT_WINS,%s wins!,%s gewinnt!
+RESULT_DRAW,It's a draw!,Unentschieden!
+GUIDE_DUEL_TURNS,"Two players, one phone: you take turns, and after every round you pass it on.","Zwei Spieler, ein Handy: Ihr wechselt euch ab und gebt es nach jeder Runde weiter."
+GUIDE_DUEL_SCORES,"Here you see whose turn it is, and how many points the other player has.","Hier siehst du, wer dran ist und wie viele Punkte der andere hat."
+SETTINGS_SOUND_SET,Sounds,Klänge
+SETTINGS_MUSIC_VOLUME,Music volume,Musiklautstärke
+SETTINGS_MUSIC,Music,Musik
+SOUNDS_WOOD,Wood,Holz
+SOUNDS_HIPPO,Hippo pond,Nilpferdteich
+SOUNDS_GLASS,Glass,Glas
+SOUNDS_ARCADE,Arcade,Spielhalle
+MUSIC_CAFE,Coffee house,Kaffeehaus
+MUSIC_HIPPO,Hippo dance,Nilpferdtanz
+MUSIC_NIGHT,Night light,Nachtlicht
+MUSIC_ARCADE,Arcade,Spielhalle
+MUSIC_OFF,No music,Keine Musik
+GUIDE_SOUNDS,"Choose your music and sounds in the settings, or play without music.","In den Einstellungen wählst du Musik und Klänge aus, oder spielst ohne Musik."

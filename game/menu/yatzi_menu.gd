@@ -13,13 +13,16 @@ var profile: Profile
 var guides := GuideOverlay.new()
 
 var stage := DiceStage.new()
-var _asked_twice := false
+## The "new game" button that was tapped once.
+var _asked: Button
 
 @onready var _small_title: CutoutWord = %SmallTitle
 @onready var _big_title: CutoutWord = %BigTitle
 @onready var _stage_space: Control = %StageSpace
 @onready var _collection_button: Button = %CollectionButton
 @onready var _new_game_button: Button = %NewGameButton
+@onready var _duel_button: Button = %DuelButton
+@onready var _new_duel_button: Button = %NewDuelButton
 @onready var _update_button: Button = %UpdateButton
 @onready var _best_paper: PanelContainer = %BestPaper
 @onready var _best: Label = %Best
@@ -36,7 +39,9 @@ func _ready() -> void:
 	profile = Profile.load_from(save_game)
 	profile.admin_mode = settings != null and settings.is_admin_mode()
 	add_child(stage)
-	add_child(StageSounds.new(stage))
+	var sounds := StageSounds.new(stage)
+	sounds.settings = settings
+	add_child(sounds)
 	stage.apply(profile)
 	stage.show_values(PackedInt32Array([6, 1, 5, 3, 4]), [])
 	_stage_space.item_rect_changed.connect(_fit_stage)
@@ -50,9 +55,13 @@ func _ready() -> void:
 	_dress(profile.palette())
 	_show_progress()
 	_collection_button.pressed.connect(_go_to.bind(COLLECTION_SCENE, false))
-	_new_game_button.pressed.connect(_ask_for_new_game)
+	_new_game_button.pressed.connect(_ask_for_new_game.bind(_new_game_button, {}))
+	var for_two := {YatziGame.TWO_PLAYERS: true}
+	_duel_button.pressed.connect(_play.bind(for_two))
+	_new_duel_button.pressed.connect(_ask_for_new_game.bind(_new_duel_button, for_two))
 	guides.book.settings = settings
 	add_child(guides)
+	guides.offer(YatziGuides.SOUNDS, YatziGuides.sounds(_settings_button))
 	if updates != null:
 		_update_button.pressed.connect(updates.install)
 		updates.ready_to_install_changed.connect(_show_update)
@@ -105,6 +114,8 @@ func _dress(palette: TablePalette) -> void:
 	YatziUi.dress_button(_play_button, palette.button, palette.on_button, 5)
 	_play_button.add_theme_font_size_override(&"font_size", 64)
 	YatziUi.dress_button(_new_game_button, palette.paper, palette.ink, 14)
+	YatziUi.dress_button(_duel_button, palette.paper_alt, palette.ink, 11)
+	YatziUi.dress_button(_new_duel_button, palette.paper, palette.ink, 15)
 	YatziUi.dress_button(_update_button, palette.paper, palette.ink, 21)
 	YatziUi.dress_button(_collection_button, palette.paper_alt, palette.ink, 9)
 	var others: Array[Button] = [_settings_button, _credits_button, _quit_button]
@@ -125,14 +136,27 @@ func _show_progress() -> void:
 	var is_running := YatziMatch.from_dict(saved).is_started()
 	_play_button.text = "MENU_CONTINUE" if is_running else "MENU_PLAY"
 	_new_game_button.visible = is_running
+	var stored: Variant = saved.get(YatziGame.DUEL_DATA)
+	var is_duel_running := (
+		stored is Dictionary and YatziDuel.from_dict(stored as Dictionary).is_started()
+	)
+	_duel_button.text = "MENU_TWO_CONTINUE" if is_duel_running else "MENU_TWO_PLAYERS"
+	_new_duel_button.visible = is_duel_running
 	_best.text = tr("MENU_BEST") % profile.stat(&"best")
 	_best.visible = profile.stat(&"best") > 0
 
 
 ## A running game is only thrown away after a second tap.
-func _ask_for_new_game() -> void:
-	if not _asked_twice:
-		_asked_twice = true
-		_new_game_button.text = "MENU_NEW_GAME_SURE"
-	elif router != null:
-		router.go_to(GAME_SCENE, {YatziGame.NEW_GAME: true}, true)
+func _ask_for_new_game(button: Button, params: Dictionary) -> void:
+	if _asked != button:
+		if _asked != null:
+			_asked.text = "MENU_NEW_GAME"
+		_asked = button
+		button.text = "MENU_NEW_GAME_SURE"
+	else:
+		_play(params.merged({YatziGame.NEW_GAME: true}))
+
+
+func _play(params: Dictionary) -> void:
+	if router != null:
+		router.go_to(GAME_SCENE, params, true)

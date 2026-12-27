@@ -52,7 +52,9 @@ func _ready() -> void:
 	profile = Profile.load_from(save_game)
 	profile.admin_mode = settings != null and settings.is_admin_mode()
 	add_child(_stage)
-	add_child(StageSounds.new(_stage))
+	var sounds := StageSounds.new(_stage)
+	sounds.settings = settings
+	add_child(sounds)
 	_stage.show_values(PackedInt32Array([6, 5, 3, 1, 2]), [])
 	_build()
 	open_kind(Cosmetic.Kind.DICE)

@@ -10,6 +10,7 @@ They need `pip install numpy pillow` (not in `requirements-dev.txt`: CI doesn't 
 | `make_cup.py` | leather of the dice cup, `assets/textures/cup/` |
 | `make_tables.py` | backgrounds, `assets/textures/tables/` |
 | `make_thumbs.py` | pictures for the collection, `assets/textures/thumbs/` (run after the others) |
-| `make_sounds.py` | sound effects, `assets/audio/sfx/` |
+| `make_sounds.py` | the sets of sound effects, `assets/audio/sfx/<set>/` |
+| `make_music.py` | the music themes, `assets/audio/music/` (needs `ffmpeg`) |
 
 `noise.py` holds what they share, `hippo.py` draws the hippos for dice, board and background. After a run: `godot --headless --import`.

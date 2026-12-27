@@ -69,6 +69,7 @@ func test_the_menu_offers_a_downloaded_update_without_covering_anything() -> voi
 	settings.file_path = folder.path_join("settings.cfg")
 	settings.apply_to_engine = false
 	add_child(settings)
+	settings.set_value(SettingsService.GUIDES_SEEN, PackedStringArray([YatziGuides.SOUNDS]))
 	var menu := (load("res://game/menu/yatzi_menu.tscn") as PackedScene).instantiate() as YatziMenu
 	menu.settings = settings
 	menu.updates = updates

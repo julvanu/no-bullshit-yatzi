@@ -4,9 +4,11 @@ Yatzi, and nothing else: no ads, no purchases, no mini games, no tracking. What 
 a table worth looking at: real 3D dice on wooden boards, in front of cut paper backgrounds.
 
 - 13 fields, three rolls, a bonus of 35 from 63 points in the upper half, solo against your record
+  or two players who pass the phone on
 - Dice are thrown by real physics; no result is decided beforehand
 - Hold "Roll" to shake the dice cup, let go to pour the dice out; a tap does both
 - 9 sets of dice, 7 boards and 7 backgrounds, unlocked just by playing
+- 4 music themes and 4 sets of sound effects to choose from (or no music at all)
 - German and English
 
 Android game built with **Godot 4.8** from the Godot game template (package `com.julvanu.nobullshityatzi`).

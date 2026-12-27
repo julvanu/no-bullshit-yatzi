@@ -13,7 +13,7 @@ func _ready() -> void:
 	super()
 	var version: String = ProjectSettings.get_setting("application/config/version", "")
 	Log.info("Boot v%s, Godot %s" % [version, Engine.get_version_info()["string"]], &"Boot")
-	GameSetup.on_boot(Settings, SaveGame, SceneRouter)
+	GameSetup.on_boot(Settings, SaveGame, SceneRouter, Audio)
 	# Let the first frame render before work starts.
 	await get_tree().process_frame
 	SceneRouter.go_to(FIRST_SCENE, {}, true)

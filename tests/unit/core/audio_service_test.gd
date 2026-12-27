@@ -71,3 +71,23 @@ func test_music_switches_and_stops() -> void:
 	assert_object(_audio.current_music()).is_same(second)
 	_audio.stop_music(0.0)
 	assert_bool(_audio.is_music_playing()).is_false()
+
+
+func test_music_that_fades_out_can_come_back() -> void:
+	var theme := _silence()
+	theme.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	theme.loop_end = 11025
+	_audio.play_music(theme, 0.0)
+	_audio.stop_music(0.2)
+	_audio.play_music(theme, 0.05)
+	await await_millis(400)
+	assert_object(_audio.current_music()).is_same(theme)
+
+
+func test_buttons_play_the_click_of_the_app() -> void:
+	var button: AppButton = auto_free(AppButton.new())
+	button.audio = _audio
+	add_child(button)
+	_audio.click_sound = _silence()
+	button.pressed.emit()
+	assert_object((_audio.get_node(^"Ui") as AudioStreamPlayer).stream).is_same(_audio.click_sound)

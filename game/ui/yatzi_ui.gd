@@ -65,3 +65,8 @@ static func display_label(text: String, font_size: int, translate := true) -> La
 	l.add_theme_font_size_override(&"font_size", font_size)
 	l.autowrap_mode = TextServer.AUTOWRAP_OFF
 	return l
+
+
+## What the players are called: 1 and 2.
+static func player_name(index: int) -> String:
+	return TranslationServer.translate("PLAYER") % (index + 1)

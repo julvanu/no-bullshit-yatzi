@@ -1,7 +1,8 @@
 class_name GameHud
 extends SafeAreaContainer
-## The controls of the game around the tray: total on top, score sheet and buttons below, and
-## the result at the end. Only shows and reports; [YatziGame] decides.
+## The controls of the game around the tray: total on top, score sheet and buttons below; in
+## their place the result at the end, or the request to pass the phone on. Only shows and
+## reports; [YatziGame] decides.
 
 ## A finger went down on "Roll", and left it again.
 signal shake_started
@@ -19,6 +20,8 @@ var sheet := ScoreSheet.new()
 var roll_button := RollButton.new()
 var enter_button := YatziUi.button("")
 var result := ResultPanel.new()
+## Asks to pass the phone on (two players).
+var turn := TurnPanel.new()
 
 var _tray_space := Control.new()
 var _total_paper := YatziUi.paper_panel(Color.WHITE, 31, Vector2(30, 8))
@@ -29,6 +32,8 @@ var _buttons := YatziUi.row(22)
 var _shout := CutoutWord.new()
 var _confetti := Confetti.new()
 var _shown_total := 0
+var _shown_game: YatziMatch
+var _round_key := "GAME_ROUND"
 var _count_tween: Tween
 var _shout_tween: Tween
 
@@ -51,6 +56,8 @@ func _init() -> void:
 	column.add_child(_buttons)
 	column.add_child(result)
 	result.visible = false
+	column.add_child(turn)
+	turn.visible = false
 	roll_button.text = "GAME_ROLL"
 	for b: AppButton in [roll_button, enter_button]:
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -85,10 +92,11 @@ func dress(profile: Profile) -> void:
 		l.add_theme_color_override(&"font_color", palette.ink)
 	_shout.colors = palette.scraps
 	result.dress(profile)
+	turn.dress(palette)
 
 
 ## [param chosen]: the chosen category, or -1. [param is_shaking]: the player holds "Roll" down.
-func show_state(game: YatziMatch, chosen: int, best: int, is_shaking := false) -> void:
+func show_state(game: YatziMatch, chosen: int, is_shaking := false) -> void:
 	sheet.show_state(game, chosen)
 	# A disabled button would not notice the finger leaving.
 	roll_button.disabled = not game.can_roll() and not is_shaking
@@ -98,17 +106,39 @@ func show_state(game: YatziMatch, chosen: int, best: int, is_shaking := false) -
 	if chosen >= 0:
 		var points := game.potential(chosen as YatziRules.Category)
 		enter_button.text = tr("GAME_ENTER") % points if points > 0 else tr("GAME_STRIKE")
-	_round.text = tr("GAME_ROUND") % [game.round_number(), YatziRules.ROUNDS]
-	_best.text = tr("GAME_BEST") % best
-	_best.visible = best > 0
+	_round.text = tr(_round_key) % [game.round_number(), YatziRules.ROUNDS]
+	if game != _shown_game:
+		# Another sheet: nothing to count up.
+		_shown_game = game
+		_shown_total = game.total()
 	_count_to(game.total())
 
 
-## Swaps the sheet for the result, or back.
-func show_result(is_over: bool) -> void:
-	sheet.visible = not is_over
-	_buttons.visible = not is_over
-	result.visible = is_over
+## One player: the record stands below the round. Call it before [method show_state].
+func show_record(best: int) -> void:
+	_round_key = "GAME_ROUND"
+	_best.text = tr("GAME_BEST") % best
+	_best.visible = best > 0
+
+
+## Two players: whose sheet this is, and the points of the other one.
+func show_players(duel: YatziDuel) -> void:
+	_round_key = YatziUi.player_name(duel.turn) + " · %d/%d"
+	_best.text = "%s: %d" % [YatziUi.player_name(1 - duel.turn), duel.other().total()]
+	_best.visible = true
+
+
+## Shows [member sheet] (with its buttons), [member result] or [member turn].
+func show_part(part: Control) -> void:
+	sheet.visible = part == sheet
+	_buttons.visible = part == sheet
+	result.visible = part == result
+	turn.visible = part == turn
+
+
+## The total and what stands beside it, for the guide.
+func score_paper() -> Control:
+	return _total_paper
 
 
 ## Throws a word into the gap between the total and the pause button for a moment: the dice stay
@@ -185,7 +215,8 @@ func _size_sheet() -> void:
 		+ ScoreSheet.BINDING
 		+ ScoreSheet.FOOT
 	)
-	result.custom_minimum_size.y = sheet.custom_minimum_size.y + _BUTTON_HEIGHT + 18.0
+	for part: Control in [result, turn]:
+		part.custom_minimum_size.y = sheet.custom_minimum_size.y + _BUTTON_HEIGHT + 18.0
 
 
 func _report_tray_space() -> void:
