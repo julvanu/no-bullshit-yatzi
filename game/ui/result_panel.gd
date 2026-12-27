@@ -42,21 +42,23 @@ func _init() -> void:
 
 ## [param old_best]: the record before this game.
 func show_result(total: int, old_best: int, unlocked: Array[Cosmetic], profile: Profile) -> void:
-	_headline.text = "RESULT_RECORD" if total > old_best and old_best > 0 else "RESULT_DONE"
-	_total.text = str(total)
-	_total.cut_seed = total + 1
+	var is_record := total > old_best and old_best > 0
+	_show("RESULT_RECORD" if is_record else "RESULT_DONE", str(total), unlocked)
 	_best.text = tr("RESULT_BEST") % maxi(total, old_best)
-	_unlocked_title.visible = not unlocked.is_empty()
-	for tile in _tiles:
-		tile.queue_free()
-	_tiles.clear()
-	for item in unlocked:
-		var tile := SkinTile.new(item)
-		# Up to four in a row, however many there are.
-		tile.custom_minimum_size = Vector2.ONE * (190.0 if unlocked.size() <= 4 else 150.0)
-		tile.pressed.connect(func() -> void: skin_tapped.emit(item))
-		_unlocked.add_child(tile)
-		_tiles.append(tile)
+	dress(profile)
+	_total.pop()
+
+
+## The end of a game for two: who won, and the points of both.
+func show_duel(duel: YatziDuel, old_best: int, unlocked: Array[Cosmetic], profile: Profile) -> void:
+	var points: Array[int] = [duel.players[0].total(), duel.players[1].total()]
+	var winner := duel.winner()
+	_show(
+		tr("RESULT_WINS") % YatziUi.player_name(winner) if winner >= 0 else "RESULT_DRAW",
+		"%d:%d" % points,
+		unlocked
+	)
+	_best.text = tr("RESULT_BEST") % maxi(maxi(points[0], points[1]), old_best)
 	dress(profile)
 	_total.pop()
 
@@ -73,5 +75,27 @@ func dress(profile: Profile) -> void:
 		tile.show_state(profile, false)
 
 
+## The translated text or the key of the headline.
+func headline() -> String:
+	return _headline.text
+
+
 func tiles() -> Array[SkinTile]:
 	return _tiles
+
+
+func _show(title: String, points: String, unlocked: Array[Cosmetic]) -> void:
+	_headline.text = title
+	_total.text = points
+	_total.cut_seed = points.to_int() + 1
+	_unlocked_title.visible = not unlocked.is_empty()
+	for tile in _tiles:
+		tile.queue_free()
+	_tiles.clear()
+	for item in unlocked:
+		var tile := SkinTile.new(item)
+		# Up to four in a row, however many there are.
+		tile.custom_minimum_size = Vector2.ONE * (190.0 if unlocked.size() <= 4 else 150.0)
+		tile.pressed.connect(func() -> void: skin_tapped.emit(item))
+		_unlocked.add_child(tile)
+		_tiles.append(tile)

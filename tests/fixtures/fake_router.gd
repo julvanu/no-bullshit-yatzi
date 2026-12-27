@@ -5,8 +5,11 @@ extends SceneRouterService
 ## all later tests, where it swallows their touches.
 
 var asked: Array[StringName] = []
+## The parameters of the last request.
+var last_params := {}
 
 
-func go_to(id: StringName, _params: Dictionary = {}, _with_loading_screen := false) -> bool:
+func go_to(id: StringName, params: Dictionary = {}, _with_loading_screen := false) -> bool:
 	asked.append(id)
+	last_params = params
 	return true
