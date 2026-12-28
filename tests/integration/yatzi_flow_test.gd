@@ -75,12 +75,17 @@ func test_a_round() -> void:
 	game.roll()
 	await game.throw_ended
 	assert_int(game.current.dice[1]).is_equal(kept)
-	# One tap only chooses, the second one writes.
+	# Taps on the line only choose, however many; the button writes.
 	game.tap_field(C.CHANCE)
 	assert_int(sheet.field(C.CHANCE).look()).is_equal(ScoreField.Look.CHOSEN)
 	assert_bool(game.hud.enter_button.visible).is_true()
 	assert_int(game.current.round_number()).is_equal(1)
-	game.tap_field(C.CHANCE)
+	for i in 2:
+		sheet.field(C.CHANCE).pressed.emit()
+		assert_int(game.current.round_number()).is_equal(1)
+		assert_int(sheet.field(C.CHANCE).look()).is_equal(ScoreField.Look.CHOSEN)
+		assert_bool(game.hud.enter_button.visible).is_true()
+	game.hud.enter_button.pressed.emit()
 	assert_int(game.current.round_number()).is_equal(2)
 	assert_int(sheet.field(C.CHANCE).look()).is_equal(ScoreField.Look.FILLED)
 	assert_bool(game.hud.enter_button.visible).is_false()
